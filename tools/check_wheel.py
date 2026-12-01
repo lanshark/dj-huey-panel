@@ -21,7 +21,15 @@ def main():
     args = parser.parse_args()
     wheel = args.wheel.resolve(strict=True)
     with zipfile.ZipFile(wheel) as archive:
-        metadata_name = next(name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
+        names = archive.namelist()
+        metadata_names = [name for name in names if name.endswith(".dist-info/METADATA")]
+        if len(metadata_names) != 1:
+            parser.error("Wheel must contain exactly one distribution metadata file")
+        metadata_name = metadata_names[0]
+        allowed_roots = {"dj_huey_panel", metadata_name.split("/")[0]}
+        unexpected_roots = {name.split("/")[0] for name in names} - allowed_roots
+        if unexpected_roots:
+            parser.error(f"Wheel contains unexpected top-level entries: {', '.join(sorted(unexpected_roots))}")
         metadata = Parser().parsestr(archive.read(metadata_name).decode())
     if args.release_tag and Version(args.release_tag.removeprefix("v")) != Version(metadata["Version"]):
         parser.error(f"Release tag {args.release_tag!r} does not match wheel version {metadata['Version']!r}")

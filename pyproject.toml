@@ -52,7 +52,8 @@ dev = [
 include-package-data = true
 
 [tool.setuptools.packages.find]
-exclude = ["tests*", "example_project*"]
+include = ["dj_huey_panel", "dj_huey_panel.*"]
+namespaces = false
 
 [tool.setuptools.package-data]
 "dj_huey_panel" = ["templates/**/*", "static/**/*"]

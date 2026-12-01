@@ -47,8 +47,11 @@ with Redis 7 and PostgreSQL 16.
 
 `tools/check_wheel.py` creates clean virtual environments outside the repository,
 installs the wheel through pip, and checks native Huey without the optional
-`django-huey` package and named queues with that extra. It verifies migrations,
-permissions, redaction, Admin pages, templates, and collected static files.
+`django-huey` package and named queues with that extra. It first checks that the
+wheel contains only `dj_huey_panel` and distribution metadata. Documentation,
+tests, examples, and release tools remain available in the source archive.
+It then verifies migrations, permissions, redaction, recording health, history
+cleanup, Admin pages, templates, and collected static files.
 An optional `--django 'Django~=4.2.0'` argument constrains the installed Django
 version. `--release-tag v0.1.0` also validates the artifact's version against a tag.
 
