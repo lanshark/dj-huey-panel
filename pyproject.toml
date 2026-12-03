@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=77.0", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
 
 [project]
 name = "dj-huey-panel"
@@ -38,20 +38,38 @@ dev = [
   "pytest>=7",
   "pytest-django>=4.5",
   "pytest-cov>=4",
-  "build>=1",
+  "hatch>=1.14",
   "mkdocs-material>=9",
   "ruff>=0.9",
 ]
 
-[tool.setuptools]
-include-package-data = true
+[tool.hatch.build.targets.wheel]
+packages = ["dj_huey_panel"]
 
-[tool.setuptools.packages.find]
-include = ["dj_huey_panel", "dj_huey_panel.*"]
-namespaces = false
-
-[tool.setuptools.package-data]
-"dj_huey_panel" = ["templates/**/*", "static/**/*"]
+[tool.hatch.build.targets.sdist]
+only-include = [
+  "dj_huey_panel",
+  "tests",
+  "example_project",
+  "docs",
+  "features",
+  "scripts",
+  "tools",
+  ".github",
+  ".gitignore",
+  ".copier-answers.agents.yml",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "LICENSE",
+  "THIRD_PARTY_NOTICES.md",
+  "README.md",
+  "pyproject.toml",
+  "pytest.ini",
+  "mkdocs.yml",
+  "Makefile",
+  "docker-compose.yml",
+  "codecov.yml",
+]
 
 # Coverage configuration
 [tool.coverage.run]

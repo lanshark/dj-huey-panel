@@ -93,7 +93,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e '.[dev]'
       - run: mkdocs build --strict
-      - run: python -m build
+      - run: python -m hatch build
       - name: Check wheel outside the checkout
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}

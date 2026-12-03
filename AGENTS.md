@@ -57,7 +57,7 @@ those layer on top of this file.
 - Docs: `mkdocs build --strict`.
 - Django: `python example_project/manage.py check` and
   `python example_project/manage.py makemigrations --check --dry-run`.
-- Packaging: `python -m build`, then `python tools/check_wheel.py dist/*.whl`
+- Packaging: `python -m hatch build`, then `python tools/check_wheel.py dist/*.whl`
   using one wheel at a time.
 - Service tests are opt-in and require isolated Redis/PostgreSQL services; see
   `docs/development.md` for setup. Run checks relevant to the change.

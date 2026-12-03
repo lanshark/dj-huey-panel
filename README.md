@@ -258,7 +258,7 @@ From the repository root:
 python -m pytest
 python example_project/manage.py check
 python example_project/manage.py makemigrations --check --dry-run
-python -m build
+python -m hatch build
 python tools/check_wheel.py dist/*.whl
 mkdocs build --strict
 ```
@@ -279,6 +279,10 @@ These tests create and drop uniquely named PostgreSQL databases and use unique
 Redis queue namespaces. The PostgreSQL test role needs permission to create
 databases. Service tests are skipped unless explicitly requested; when requested,
 missing or unavailable services fail the run.
+
+Build configuration and dependency extras are defined in `pyproject.toml`.
+`python -m hatch build` uses Hatchling to create the wheel and source archive;
+install development tools with `python -m pip install -e '.[dev,redis]'`.
 
 The wheel check installs the built artifact into two clean virtual environments
 outside the checkout: native Huey without `django-huey`, and named queues with

@@ -133,6 +133,9 @@ Record modifying prompts and verification in the relevant feature history.
 - Wheels contain only the app and distribution metadata; source archives also
   contain development assets. The clean-wheel check validates native and named
   integrations outside the checkout.
+- Hatch/Hatchling builds are configured entirely in pyproject.toml, including
+  metadata, dependency extras, and explicit wheel/source file selection. Build
+  with `python -m hatch build`; see [ADR 0005](adr/0005-use-hatch-for-packaging.md).
 - Pushes, PRs, and releases share the checks workflow. Release publication
   validates the exact revision/tag and publishes the tested distributions, then
   deploys docs. Repository/PyPI configuration remains an external prerequisite.

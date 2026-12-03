@@ -22,6 +22,5 @@ comment:
 ignore:
   - "tests/"
   - "example_project/"
-  - "setup.py"
   - "docs/"
   - "*.md"

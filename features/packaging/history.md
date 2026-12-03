@@ -1,0 +1,83 @@
+# Feature History: Hatch Packaging
+
+This append-only record preserves prompts, implementation summaries, and verification
+results. Current normative behavior remains in `feature.md`.
+
+## Prompt and Implementation History
+
+### 2026-12-02 - Adopt Hatch and remove legacy packaging files
+
+Prompt:
+
+> I want to convert to use hatch for the build system, and eliminate setup.py and
+> requirements.txt
+
+The initial checkout was detached at an older conversion commit. The maintainer
+cleaned up the checkouts; implementation proceeds from clean `main` at cb1354b,
+which includes the approved workflow and Huey 3 support.
+
+Intent:
+
+- Adopt Hatchling/Hatch, consolidate distribution selection in pyproject.toml,
+  remove the redundant build files, and validate installed artifacts and source
+  archive rebuilding without changing application behavior.
+
+Affected documents:
+
+- `features/packaging/feature.md`
+- `features/packaging/SKILL.md`
+- `docs/adr/0005-use-hatch-for-packaging.md`
+- pyproject.toml, build commands, coverage configuration, and contributor docs.
+
+Implementation summary:
+
+- Switched the backend to `hatchling>=1.27` and the development build frontend to
+  Hatch. Kept metadata, dependency extras, entry points, and distribution file
+  selection in pyproject.toml without changing runtime requirements.
+- Replaced setuptools package discovery/data rules and MANIFEST.in with explicit
+  Hatch wheel/source targets. Wheels contain the application and metadata;
+  archives retain canonical workflow documents and development assets, including
+  CI configuration and Docker Compose, while honoring ignore rules.
+- Removed setup.py, requirements.txt, and MANIFEST.in. Updated Makefile/CI build
+  commands, agent instructions, coverage configuration, contributor docs, and
+  architecture/navigation references to ADR 0005.
+
+Verification:
+
+- `python -m hatch build /tmp/dj-huey-panel-hatch-dist`: built wheel and source
+  archive using Hatch 1.18.2 / Hatchling 1.33.0.
+- Inspected all 45 wheel entries and 129 source entries. Verified every application
+  file, migrations, templates, static assets, entry point, dependency extras,
+  Python requirement, MIT metadata, and both unmodified license notices. Verified
+  source development assets and absence of legacy build files and local caches.
+- Extracted the archive outside the checkout; `python -m build --wheel
+  --no-isolation` with Hatchling produced a byte-identical wheel.
+- Built both artifacts with the minimum Hatchling 1.27.0, including a wheel built
+  from its source archive. Verified matching application assets and PEP 639 license
+  metadata/notices.
+- `tools/check_wheel.py --release-tag v0.1.0`: all four clean installations passed
+  (native and named integrations on Django 5.2.20 / Huey 2.6.0 and Django 6.1.4 /
+  Huey 3.5.4). Each checks migrations, permissions, redaction, history health,
+  cleanup, templates, and static files; Huey 3 also checks its signal outcomes.
+- Installed `-e '.[dev,redis]'` into a fresh temporary environment with Python
+  3.12.14 / Django 5.2.20 / Huey 2.6.0. Confirmed imports resolve to the checkout
+  and Hatch is available through the development extra.
+- Baseline editable test suite: 111 passed, 23 skipped (15 Huey 3-only tests and
+  eight opt-in service tests). Redis/PostgreSQL service tests and the full runtime
+  matrix were not repeated for this packaging-only change.
+- Ruff lint/format, Django system/migration checks, strict MkDocs build,
+  actionlint, and `git diff --check` passed.
+- No staging, commit, push, or publication performed.
+
+## Consolidated Implementation Notes
+
+- Hatchling is the build backend; Hatch is a development dependency, not a runtime
+  requirement. Both ordinary and editable installation use pyproject.toml.
+- Canonical agent documents ship in source archives; skill symlinks and Copier
+  updates require a Git checkout, as before this migration.
+
+## Consolidated Verification Notes
+
+- Use clean-wheel smoke checks for both integrations and both Huey majors when
+  changing packaging. Rebuild from an extracted source archive outside the Git
+  checkout to catch missing files and validate the declared minimum backend.

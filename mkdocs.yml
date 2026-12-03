@@ -52,6 +52,7 @@ nav:
           - Admin site: adr/0002-use-default-admin-site.md
           - Original runtime policy (superseded): adr/0003-support-maintained-runtime-combinations.md
           - Huey 2 and 3 support: adr/0004-support-huey-2-and-3.md
+          - Hatch packaging: adr/0005-use-hatch-for-packaging.md
           - ADR template: adr/template.md
 
 markdown_extensions:

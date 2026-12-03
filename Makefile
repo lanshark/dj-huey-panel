@@ -5,7 +5,7 @@ install:
 test:
 	$(PYTHON) -m pytest
 build:
-	$(PYTHON) -m build
+	$(PYTHON) -m hatch build
 check_wheel: build
 	$(PYTHON) tools/check_wheel.py dist/*.whl
 check:

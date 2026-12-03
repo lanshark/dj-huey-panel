@@ -14,7 +14,7 @@ ruff check dj_huey_panel tests example_project tools
 ruff format --check dj_huey_panel tests example_project tools
 python example_project/manage.py check
 python example_project/manage.py makemigrations --check --dry-run
-python -m build
+python -m hatch build
 python tools/check_wheel.py dist/*.whl
 mkdocs build --strict
 ```
@@ -116,6 +116,40 @@ retaining a task that resumes while waiting for its PostgreSQL row lock.
 Service tests are skipped in a normal test run. With `--run-service-tests`, missing
 endpoints or unavailable services fail the run. CI runs them in a dedicated job
 with Redis 7 and PostgreSQL 16.
+
+## Packaging with Hatch
+
+Install the development extra as shown above, then build both distributions:
+
+```sh
+python -m hatch build
+```
+
+Hatch uses the `hatchling.build` PEP 517/660 backend declared in pyproject.toml.
+Project metadata, runtime dependencies, optional extras, and distribution file
+selection live in that file. Install development dependencies with the
+`.[dev,redis]` extra shown above; dependency lists are managed through
+pyproject.toml extras.
+
+The wheel target includes only `dj_huey_panel`, including its migrations,
+templates, and static assets, plus distribution metadata and license notices.
+The source target explicitly includes the application, tests, example, tools,
+docs, feature records, helper scripts, and project/CI configuration. Hatchling
+also respects the repository's ignore rules, excluding local caches, database
+files, and previous build outputs. Canonical agent documents are included; use
+a Git checkout for agent skill symlinks and Copier updates.
+
+`setup.py`, `requirements.txt`, and `MANIFEST.in` are no longer part of the build.
+To use a separate output directory, pass it to Hatch:
+
+```sh
+python -m hatch build /tmp/dj-huey-panel-dist
+```
+
+Keep source archives independently buildable: verify that a wheel rebuilt from
+an extracted archive outside the checkout contains the same application assets,
+metadata, entry points, and license notices. See
+[ADR 0005](adr/0005-use-hatch-for-packaging.md) for the build-system decision.
 
 ## Installed wheel and release checks
 
