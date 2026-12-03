@@ -1,0 +1,3 @@
+{% extends "admin/dj_huey_panel/base.html" %}
+{% block tab_content %}<div class="module"><h2>Queue Details: {{ queue_name }}</h2>{% include "admin/dj_huey_panel/_summary.html" %}{% include "admin/dj_huey_panel/_config.html" %}
+<p><a href="{% url 'dj_huey_panel:tasks' %}?{{ queue_query }}">Inspect tasks in this queue</a></p></div>{% endblock %}

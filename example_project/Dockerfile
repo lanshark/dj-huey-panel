@@ -1,13 +1,5 @@
-FROM python:3.13
-
+FROM python:3.12-slim
 WORKDIR /app
-
-# Copy requirements from root
-COPY requirements.txt /app/requirements.txt
-RUN pip install -r requirements.txt
-
-# Copy entire project
-COPY . /app/
-
-# Install the package in editable mode
-RUN pip install -e .
+COPY . .
+RUN pip install --no-cache-dir -e '.[dev,redis]'
+WORKDIR /app/example_project

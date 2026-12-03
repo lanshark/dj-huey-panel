@@ -1,0 +1,16 @@
+{% extends "admin/dj_huey_panel/base.html" %}
+{% block tab_content %}<div class="module"><h2>Tasks</h2>
+<form method="get" class="search-form">
+<input type="hidden" name="queue" value="{{ queue_name }}">
+<label for="source">Source:</label><select id="source" name="source">{% for value in sources %}<option value="{{ value }}"{% if value == source %} selected{% endif %}>{{ value|capfirst }}</option>{% endfor %}</select>
+<label for="search">Search:</label><input id="search" name="search" value="{{ search }}" placeholder="Task name or ID">
+{% if source == "history" %}<label for="status">Status:</label><input id="status" name="status" value="{{ status }}" placeholder="e.g. SUCCESS or RETRY">{% endif %}
+<button type="submit">Filter</button></form>
+{% if truncated %}<p class="errornote">Snapshot limited to {{ inspection_limit }} tasks. Search and pagination apply to this snapshot.</p>{% endif %}
+{% if source != "history" %}<p>Live queue snapshot. Tasks can move between the pending queue, schedule, and execution as this page loads.</p>{% endif %}
+{% if not history_enabled %}<p>Execution history tracking is disabled.</p>{% endif %}
+<table><thead><tr><th>Task ID</th><th>Task Name</th><th>Status</th><th>ETA</th><th>Attempts</th></tr></thead><tbody>
+{% for task in tasks %}<tr><td><a href="{% url 'dj_huey_panel:task_detail' task.id %}?{{ queue_query }}"><code>{{ task.id }}</code></a></td><td><code>{{ task.name }}</code></td><td>{{ task.status }}</td><td>{{ task.eta|default_if_none:"—" }}</td><td>{{ task.attempt_count|default_if_none:"—" }}</td></tr>{% empty %}<tr><td colspan="5">No tasks found.</td></tr>{% endfor %}
+</tbody></table>
+<p class="paginator">{% if previous_query %}<a href="?{{ previous_query }}">Previous</a> {% endif %}Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} tasks{% if next_query %} <a href="?{{ next_query }}">Next</a>{% endif %}</p>
+</div>{% endblock %}

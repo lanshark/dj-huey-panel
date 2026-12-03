@@ -1,10 +1,6 @@
-site_name: Django Celery Panel
-site_description: A Django Admin panel for browsing, inspecting, and managing Celery tasks and workers
-site_author: Yasser Toruno
-site_url: https://yassi.github.io/dj-celery-panel/
-
-repo_name: yassi/dj-celery-panel
-repo_url: https://github.com/yassi/dj-celery-panel
+site_name: Django Huey Panel
+site_description: A Django Admin panel for browsing, inspecting, and managing Huey queues and execution history
+site_author: Scott Sharkey
 
 theme:
   name: material
@@ -40,8 +36,8 @@ nav:
   - Home: index.md
   - Features: features.md
   - Getting Started:
-    - Installation: installation.md
-    - Configuration: configuration.md
+      - Installation: installation.md
+      - Configuration: configuration.md
   - Development: development.md
 
 markdown_extensions:

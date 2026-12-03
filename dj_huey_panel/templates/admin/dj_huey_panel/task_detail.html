@@ -1,0 +1,24 @@
+{% extends "admin/dj_huey_panel/base.html" %}
+{% block tab_content %}<div class="module"><h2>Task Details</h2>
+{% if task %}
+{% if task.status_note %}<p class="help">{{ task.status_note }}</p>{% endif %}
+<table><tbody>
+<tr><th>Task ID</th><td><code>{{ task.id }}</code></td></tr>
+<tr><th>Task Name</th><td><code>{{ task.name|default:"Unknown" }}</code></td></tr>
+<tr><th>Status</th><td>{{ task.status }}</td></tr>
+<tr><th>ETA</th><td>{{ task.eta|default_if_none:"—" }}</td></tr>
+<tr><th>Retries remaining</th><td>{{ task.retries|default_if_none:"—" }}</td></tr>
+<tr><th>Priority</th><td>{{ task.priority|default_if_none:"—" }}</td></tr>
+<tr><th>Created</th><td>{{ task.date_created|default_if_none:"—" }}</td></tr>
+<tr><th>Started</th><td>{{ task.date_started|default_if_none:"—" }}</td></tr>
+<tr><th>Completed</th><td>{{ task.date_done|default_if_none:"—" }}</td></tr>
+<tr><th>Arguments</th><td><pre>{{ task.args }}</pre></td></tr>
+<tr><th>Keyword arguments</th><td><pre>{{ task.kwargs }}</pre></td></tr>
+<tr><th>Result</th><td><pre>{{ task.result }}</pre></td></tr>
+<tr><th>Error</th><td><pre>{{ task.error }}</pre></td></tr>
+{% if task.traceback %}<tr><th>Traceback</th><td><pre>{{ task.traceback }}</pre></td></tr>{% endif %}
+</tbody></table>
+{% if task.attempts_detail %}<h3>Execution attempts</h3><table><thead><tr><th>Attempt</th><th>Status</th><th>Started</th><th>Completed</th><th>Error</th></tr></thead><tbody>{% for attempt in task.attempts_detail %}<tr><td>{{ attempt.number }}</td><td>{{ attempt.status }}</td><td>{{ attempt.date_started }}</td><td>{{ attempt.date_done|default_if_none:"—" }}</td><td><pre>{{ attempt.error }}</pre></td></tr>{% endfor %}</tbody></table>{% endif %}
+{% else %}<p>{{ task_error }}</p>{% endif %}
+<p><a href="{% url 'dj_huey_panel:tasks' %}?{{ queue_query }}">Back to Tasks</a></p>
+</div>{% endblock %}

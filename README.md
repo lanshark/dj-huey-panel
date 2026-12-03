@@ -1,349 +1,292 @@
-[![Tests](https://github.com/yassi/dj-celery-panel/actions/workflows/test.yml/badge.svg)](https://github.com/yassi/dj-celery-panel/actions/workflows/test.yml)
-[![codecov](https://codecov.io/gh/yassi/dj-celery-panel/branch/main/graph/badge.svg)](https://codecov.io/gh/yassi/dj-celery-panel)
-[![PyPI version](https://badge.fury.io/py/dj-celery-panel.svg)](https://badge.fury.io/py/dj-celery-panel)
-[![Python versions](https://img.shields.io/pypi/pyversions/dj-celery-panel.svg)](https://pypi.org/project/dj-celery-panel/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
-[![Downloads](https://img.shields.io/pypi/dm/dj-celery-panel.svg)](https://pypi.org/project/dj-celery-panel/)
-[![Django Control Room Panel](https://img.shields.io/badge/Django%20Control%20Room-Panel-0c4b33?logo=django)](https://github.com/yassi/dj-control-room)
+# Django Huey Panel
 
-# Django Celery Panel
+Inspect Huey task queues from Django Admin, with optional Django Control Room discovery.
+Supports named queues from `django-huey` and the single queue provided by
+`huey.contrib.djhuey`. Python 3.9+, Django 4.2+, Huey 2.5/2.6, and django-huey 1.3.
 
- DJ Celery Panel brings Celery monitoring directly into Django Admin. No separate services to deploy, no extra infrastructure to maintain — just add it to INSTALLED_APPS and you're done.
+The panel displays pending and scheduled tasks, registered periodic tasks, queue
+counts, consumer configuration, and optionally persistent execution history.
+Live consumer health requires heartbeat instrumentation and is not provided.
 
-![DJ Celery Panel](https://raw.githubusercontent.com/yassi/dj-celery-panel/main/images/django-celery.png)
+## Install
 
-## Docs
+From this checkout:
 
-[https://yassi.github.io/dj-celery-panel/](https://yassi.github.io/dj-celery-panel/)
-
-## Features
-
-- **Workers Monitoring**: View active Celery workers, their status, pool type, and concurrency
-- **Task Management**: Browse and inspect Celery tasks with detailed information
-- **Queue Overview**: Monitor configured queues and their routing
-- **Periodic Tasks**: View scheduled periodic tasks and their schedules
-- **Real-time Inspection**: Live data from Celery's inspect API
-- **Django Admin Integration**: Seamlessly integrated into your existing Django admin interface
-- **Swappable Backends**: Pluggable architecture for custom data sources and monitoring integrations
-
-### Project Structure
-
-```
-dj-celery-panel/
-├── dj_celery_panel/         # Main package
-│   ├── templates/           # Django templates
-│   ├── views.py             # Django views
-│   └── urls.py              # URL patterns
-├── example_project/         # Example Django project
-├── tests/                   # Test suite
-├── images/                  # Screenshots for README
-└── requirements.txt         # Development dependencies
+```sh
+python -m pip install -e '.[django-huey]'
+# For named queues with Redis storage:
+python -m pip install -e '.[django-huey,redis]'
 ```
 
-## Requirements
-
-- Python 3.9+
-- Django 4.2+
-
-## Architecture
-
-### Swappable Backend System
-
-Django Celery Panel is built with a **pluggable backend architecture** that allows you to customize how data is retrieved and displayed. Each feature area (tasks, workers, queues) uses a configurable backend class, making it easy to adapt to different Celery configurations or add custom functionality.
-
-#### Why Swappable Backends?
-
-- **Flexibility**: Switch between different data sources (inspect API, database, custom APIs)
-- **Extensibility**: Implement custom backends for specialized needs
-- **Performance**: Choose backends optimized for your infrastructure
-- **Future-proof**: Add support for new Celery features without breaking changes
-
-#### Available Backends
-
-**Tasks Backends:**
-- `CeleryTasksDjangoCeleryResultsBackend` - Uses django-celery-results for comprehensive task history (default)
-- Custom: Implement your own by extending `CeleryAbstractInterface`
-
-**Workers Backends:**
-- `CeleryWorkersInspectBackend` - Real-time worker data via Celery's inspect API (default)
-- Custom: Could implement monitoring via Redis, custom metrics services, etc.
-
-**Queues Backends:**
-- `CeleryQueuesInspectBackend` - Queue information via Celery's inspect API (default)
-- Custom: Could implement queue monitoring via broker-specific APIs
-
-**Periodic Tasks Backends:**
-- `CeleryPeriodicTasksConfigBackend` - Reads from CELERY_BEAT_SCHEDULE configuration (default)
-- `CeleryPeriodicTasksDjangoCeleryBeatBackend` - Reads from django-celery-beat database
-- Custom: Could implement schedule management via custom schedulers
-
-#### Example: Custom Backend
-
-```python
-class CustomTasksBackend:
-    """Custom backend that fetches tasks from your own API."""
-    
-    def get_tasks(self, search_query=None, page=1, per_page=50):
-        # Your custom implementation
-        # Fetch from external API, custom database, etc.
-        return TaskListPage(...)
-    
-    def get_task_detail(self, task_id):
-        # Your custom implementation
-        return TaskDetailPage(...)
-
-# Configure in settings.py
-DJ_CELERY_PANEL_SETTINGS = {
-    "tasks_backend": "myapp.backends.CustomTasksBackend",
-}
-```
-
-This architecture means you're never locked into a specific implementation. As your infrastructure evolves, Django Celery Panel can evolve with it.
-
-## Screenshots
-
-### Django Admin Integration
-
-Seamlessly integrated into your Django admin interface. A new section for dj-celery-panel
-will appear in the same places where your models appear.
-
-**NOTE:** This application does not actually introduce any model or migrations.
-
-![Admin Home](https://raw.githubusercontent.com/yassi/dj-celery-panel/main/images/admin_home.png)
-
-### Dashboard Overview
-
-Get a quick overview of your Celery infrastructure including active workers, recent tasks, and queue status.
-
-![Dashboard Overview](https://raw.githubusercontent.com/yassi/dj-celery-panel/main/images/overview.png)
-
-### Workers Monitoring
-
-View all active Celery workers with detailed information about their status, pool type, concurrency, and processing capabilities.
-
-![Workers](https://raw.githubusercontent.com/yassi/dj-celery-panel/main/images/workers.png)
-
-### Task Management
-
-Browse and inspect your Celery tasks with complete details including status, arguments, results, and execution time.
-
-![Tasks](https://raw.githubusercontent.com/yassi/dj-celery-panel/main/images/tasks.png)
-
-### Configuration
-
-View your Celery configuration including broker settings, result backend, and other runtime parameters.
-
-![Configuration](https://raw.githubusercontent.com/yassi/dj-celery-panel/main/images/config.png)
-
-
-## Installation
-
-### 1. Install the Package
-
-```bash
-pip install dj-celery-panel
-```
-
-### 2. Add to Django Settings
-
-Add `dj_celery_panel` to your `INSTALLED_APPS`:
+For a project using named queues:
 
 ```python
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'dj_celery_panel',  # Add this line
-    # ... your other apps
+    # Django admin, auth, sessions, messages, and staticfiles apps ...
+    "django_huey",
+    "dj_huey_panel",
+    # Your applications ...
 ]
-```
 
-### 3. Configure Celery Settings
-
-Django Celery Panel works with your existing Celery configuration. Ensure you have Celery properly configured:
-
-```python
-# Celery Configuration
-CELERY_BROKER_URL = 'redis://localhost:6379/0'  # or your broker URL
-CELERY_RESULT_BACKEND = 'django-db'  # or your preferred backend
-
-# Optional: Advanced configuration
-DJ_CELERY_PANEL_SETTINGS = {
-    # Backend classes for each interface
-    "tasks_backend": "dj_celery_panel.celery_utils.CeleryTasksDjangoCeleryResultsBackend",
-    "workers_backend": "dj_celery_panel.celery_utils.CeleryWorkersInspectBackend",
-    "queues_backend": "dj_celery_panel.celery_utils.CeleryQueuesInspectBackend",
-
-    # CSS: load built-in styles and/or inject your own
-    "LOAD_DEFAULT_CSS": True,
-    # Static paths are relative to app's static/ dir (e.g. 'myapp/css/overrides.css'
-    # for a file at myapp/static/myapp/css/overrides.css). Full URLs also accepted.
-    "EXTRA_CSS": [],
+DJANGO_HUEY = {
+    "default": "default",
+    "queues": {
+        "default": {
+            "huey_class": "huey.RedisHuey",
+            "name": "myapp_default",
+            "immediate": False,
+            "connection": {"url": "redis://localhost:6379/0"},
+            "consumer": {"workers": 2, "worker_type": "thread"},
+        },
+        "emails": {
+            "huey_class": "huey.RedisHuey",
+            "name": "myapp_emails",
+            "immediate": False,
+            "connection": {"url": "redis://localhost:6379/0"},
+        },
+    },
 }
 ```
 
-**Note:** The panel requires at least one Celery worker to be running to display worker and queue information.
-
-
-
-
-### 4. Include URLs
-
-Add the Celery Panel URLs to your main `urls.py`:
+Include the URLs before Django's admin catch-all:
 
 ```python
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
 
 urlpatterns = [
-    path('admin/dj-celery-panel/', include('dj_celery_panel.urls')),  # Add this line
-    path('admin/', admin.site.urls),
+    path("admin/dj-huey-panel/", include("dj_huey_panel.urls")),
+    path("admin/", admin.site.urls),
 ]
 ```
 
-### 5. Run Migrations and Create Superuser
+The DJ Huey Panel entry is visible to active staff users in Django Admin. Every
+panel endpoint requires an active staff user. The Control Room entry point is
+`dj_control_room.panels` → `dj_huey_panel.panel:HueyPanel`.
 
-```bash
+Run one consumer per queue:
+
+```sh
+python manage.py djangohuey --queue default
+python manage.py djangohuey --queue emails
+```
+
+For Huey's built-in Django integration, use `huey.contrib.djhuey` in
+`INSTALLED_APPS` instead of `django_huey`, configure `HUEY` normally, and run
+`python manage.py run_huey`. Its panel queue alias is `default`. If both
+integrations are installed, the panel selects `django_huey`.
+Native integration needs only the base installation, `python -m pip install -e .`
+(add the `redis` extra for Redis storage). The `django-huey` integration is optional.
+
+## Access and redaction
+
+Active staff users have access by default. To require a Django permission as well:
+
+```python
+DJ_HUEY_PANEL_SETTINGS = {
+    "VIEW_PERMISSION": "dj_huey_panel.view_panel",
+    "REDACT_TASK_DATA": "myapp.monitoring.redact_task_data",
+}
+```
+
+Run `python manage.py migrate` to create the panel permission, then grant it to
+the appropriate users or groups in Django Admin. It controls both navigation and
+every panel endpoint; staff users without it receive HTTP 403. A permission from
+your own application can be used instead.
+
+The optional redactor receives text and keyword metadata. For example:
+
+```python
+def redact_task_data(text, *, field, queue, task_name):
+    if queue == "payments":
+        return "[redacted]"
+    return text
+```
+
+It is applied to `args`, `kwargs`, `result`, `error`, and `traceback` before panel
+storage and display, including historical attempts and custom-backend display.
+Text is redacted before length limits are applied. `task_name` can be an empty
+string for a result lookup without task metadata. The hook can also be configured
+as a callable directly. It must return text and be idempotent: stored text can
+pass through it again during display. A failing hook hides the affected field as
+`[redacted]` and logs metadata without the payload or hook exception.
+
+Changing the policy does not rewrite existing database records, but the policy
+is applied when displaying them. Application results remain available unchanged.
+The hook covers panel data; configure application and worker logging separately.
+
+## Optional execution history
+
+Queue inspection does not need history tables. To track executions, add
+`dj_huey_panel.history` to `INSTALLED_APPS`, then enable tracking:
+
+```python
+DJ_HUEY_PANEL_SETTINGS = {
+    "TRACK_TASKS": True,
+    # Persist bounded representations of arguments, return values and tracebacks:
+    "HISTORY_STORE_PAYLOADS": True,
+}
+```
+
+```sh
 python manage.py migrate
-python manage.py createsuperuser  # If you don't have an admin user
 ```
 
-### 6. Start Celery Worker
+Restart web processes and consumers after enabling history. Both register signal
+handlers during Django startup. History starts when tracking is enabled; it
+cannot reconstruct previous executions. Task identity includes the queue alias.
+Each execution has an attempt record, so a retry retains its earlier failures.
+Tasks returning `None` and tasks with result storage disabled can still be tracked.
 
-Start at least one Celery worker for the panel to monitor:
+`HISTORY_STORE_PAYLOADS` defaults to `False`. Statuses, timestamps, attempt counts,
+and exception summaries are still recorded. The live queue inspector displays
+bounded argument representations regardless of persistent payload settings.
 
-```bash
-celery -A your_project worker --loglevel=info
+Tracking is best effort. Database errors are logged without interrupting tasks.
+Database transaction rollback, abrupt consumer termination, duplicate delivery,
+or lost signals can leave missing or stale records. History is operational
+telemetry rather than an authoritative task ledger. Application code should
+enqueue after transaction commit when appropriate.
+
+Remove old completed records periodically (cleanup is not automatically scheduled):
+
+```sh
+python manage.py purge_huey_history --days 7 --dry-run
+python manage.py purge_huey_history --days 7 --batch-size 500
 ```
 
-### 7. Access the Panel
+Records without a completion timestamp are retained for investigation.
+Cleanup commits one bounded batch at a time, counts task records rather than
+cascaded attempts, and rechecks eligibility under row locks. A task that resumes
+while cleanup is selecting records is retained. Use `--verbosity 2` to report
+batch progress. `HISTORY_PURGE_BATCH_SIZE` supplies the default batch size.
 
-1. Start your Django development server:
-   ```bash
-   python manage.py runserver
-   ```
+History list queries load metadata only; arguments, results, errors, and tracebacks
+are loaded on task detail pages. Composite indexes support queue-filtered history
+ordered by creation time, with and without status filtering. Run migrations after
+upgrading to install these indexes.
 
-2. Navigate to the Django admin at `http://127.0.0.1:8000/admin/`
+### Recording health
 
-3. Look for the "DJ_CELERY_PANEL" section in the admin interface
+When tracking is enabled, the panel shows reported recording failures for the
+selected queue. The Queues page also shows the status of every configured queue.
+Failures are recorded as a small marker in that queue's storage, independently
+of the Django history database. The marker contains only the failure timestamp,
+operation, and exception class, and no task payload or exception message. It is
+available across web and consumer processes when they use shared queue storage.
 
-4. Click to browse workers, tasks, queues, and periodic tasks
+A marker remains until explicitly acknowledged, even after recording resumes,
+because previous task history may be incomplete. After investigating the server
+logs and addressing the problem, acknowledge it with:
 
-
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
-## Development Setup
-
-If you want to contribute to this project or set it up for local development:
-
-### Prerequisites
-
-- Python 3.9 or higher
-- Redis server (for Celery broker)
-- PostgreSQL (optional, can use SQLite)
-- Git
-- Docker (recommended)
-
-Docker is recommended since it automates the setup of all required services including Redis, PostgreSQL, and Celery workers.
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/yassi/dj-celery-panel.git
-cd dj-celery-panel
+```sh
+python manage.py clear_huey_history_health --queue default
 ```
 
-### 2a. Set up dev environment using virtualenv
+This clears only the queue's marker. Task records and application results are
+preserved. A new recording failure creates another marker. No reported failures
+does not establish that consumers are running or that every event was recorded.
+If queue storage cannot be read, health is shown as unavailable. Publishing the
+marker is best effort too; server logs remain necessary if storage is unavailable.
+Successful tracking events do not write health markers.
 
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+## Configuration
 
-pip install -e . # install dj-celery-panel package locally
-pip intall -r requirements.txt  # install all dev requirements
+All values are optional in `DJ_HUEY_PANEL_SETTINGS`:
 
-# Alternatively
-make install # this will also do the above in one single command
-```
+| Setting                  | Default                              | Meaning                                                                    |
+| ------------------------ | ------------------------------------ | -------------------------------------------------------------------------- |
+| `TRACK_TASKS`            | `False`                              | Enable history; requires the history app                                   |
+| `HISTORY_STORE_PAYLOADS` | `False`                              | Persist arguments, results, and tracebacks                                 |
+| `INSPECTION_LIMIT`       | `500`                                | Maximum tasks per pending/scheduled snapshot                               |
+| `PAYLOAD_MAX_LENGTH`     | `4000`                               | Maximum characters per displayed/persisted payload, plus truncation marker |
+| `HISTORY_RETENTION_DAYS` | `7`                                  | Default retention used by the cleanup command                              |
+| `HISTORY_PURGE_BATCH_SIZE` | `500`                              | Maximum task records per cleanup transaction                                |
+| `BACKEND`                | `dj_huey_panel.backends.HueyBackend` | Presentation backend class                                                 |
+| `LOAD_DEFAULT_CSS`       | `True`                               | Include bundled stylesheet                                                 |
+| `EXTRA_CSS`              | `[]`                                 | Additional static paths or stylesheet URLs                                 |
+| `VIEW_PERMISSION`        | `None`                               | Optional permission required in addition to active staff status             |
+| `REDACT_TASK_DATA`       | `None`                               | Callable or callable import path that filters task payload text             |
 
-### 2b. Set up dev environment using docker
+Snapshots do not dequeue tasks or drain the scheduler. Search and pagination for
+pending/scheduled tasks apply only to the bounded snapshot; the page states when
+it is truncated. History search and pagination use the database. Counts and
+snapshots are separate reads and may change while consumers are running.
 
-```bash
-make docker_up     # Bring up all services (Redis, PostgreSQL, Celery workers)
-make docker_shell  # Open a shell in the docker container
-```
+Result inspection is nonblocking and preserves retained application results.
+Consumed results and tasks that have completed without history may be unavailable.
+The panel does not interpret a missing result as proof that a task is pending.
+An error result alone is displayed with an `UNKNOWN` status because an earlier
+attempt's error can remain available while a retry is running. Enable history
+tracking to distinguish recorded terminal failures from retrying tasks.
+Configuration uses an allowlist and does not display storage credentials.
+Periodic task definitions are shown separately from delayed task instances. Huey
+retains schedule predicates, so the panel does not claim to reconstruct cron text.
 
-### 3. Set Up Example Project
+Queue enumeration and task registry access are isolated in `queues.py` and
+`backends.py`, because the integrations do not provide public enumeration APIs.
+Support is constrained to Huey 2.x; compatibility with Huey 3 is not claimed.
 
-The repository includes an example Django project for development and testing
+## Development example
 
-```bash
+```sh
+python -m pip install -e '.[dev,redis]'
 cd example_project
 python manage.py migrate
 python manage.py createsuperuser
-```
-
-### 4. Start Celery Worker
-
-For development, start at least one Celery worker:
-
-```bash
-cd example_project
-celery -A example_project worker --loglevel=info
-```
-
-### 5. Run the Development Server
-
-```bash
 python manage.py runserver
+# In separate terminals, from example_project/:
+python manage.py djangohuey --queue default
+python manage.py djangohuey --queue emails
 ```
 
-Visit `http://127.0.0.1:8000/admin/` to access the Django admin with Celery Panel.
+The example uses SQLite for Django and Huey by default. Set `HUEY_REDIS_URL` to
+use Redis instead. Visit `/tasks/` for a staff-only task launcher, and
+`/admin/dj-huey-panel/` for the panel. Docker Compose provides Redis, the web
+server, and both consumers; create a superuser with
+`docker compose exec web python manage.py createsuperuser`.
 
-### 6. Running Tests
+From the repository root:
 
-The test suite requires running services (Redis, PostgreSQL, and at least one Celery worker) to test the monitoring functionality.
-
-#### Using Docker (Recommended)
-
-Docker automatically starts all required services:
-
-```bash
-make test_docker
+```sh
+python -m pytest
+python example_project/manage.py check
+python example_project/manage.py makemigrations --check --dry-run
+python -m build
+python tools/check_wheel.py dist/*.whl
+mkdocs build --strict
 ```
 
-#### Local Testing
+Most tests execute real MemoryHuey tasks without external services. A separate
+process smoke test verifies SQLite-backed queue execution and persisted history.
+Redis and PostgreSQL integration tests run in a dedicated CI job. To run them
+locally with isolated test services:
 
-For local testing, ensure services are running:
-
-```bash
-# Terminal 1: Start Redis
-docker run -d -p 6379:6379 redis:7
-
-# Terminal 2: Start PostgreSQL (optional, can use SQLite)
-docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16
-
-# Terminal 3: Start Celery worker
-cd example_project
-python manage.py migrate
-celery -A example_project worker --loglevel=info
-
-# Terminal 4: Run tests
-pytest tests/ -v
+```sh
+python -m pip install -e '.[dev,integration]'
+export HUEY_PANEL_TEST_REDIS_URL=redis://localhost:6379/0
+export HUEY_PANEL_TEST_POSTGRES_DSN=postgresql://postgres:postgres@localhost:5432/postgres
+python -m pytest tests/test_services.py --run-service-tests -v
 ```
 
-#### GitHub Actions
+These tests create and drop uniquely named PostgreSQL databases and use unique
+Redis queue namespaces. The PostgreSQL test role needs permission to create
+databases. Service tests are skipped unless explicitly requested; when requested,
+missing or unavailable services fail the run.
 
-The CI pipeline automatically:
-- Starts Redis and PostgreSQL services
-- Runs database migrations
-- Starts a Celery worker in detached mode
-- Executes the full test suite with coverage reporting
+The wheel check installs the built artifact into two clean virtual environments
+outside the checkout: native Huey without `django-huey`, and named queues with
+the `django-huey` extra. It verifies migrations, permissions, redaction, Admin
+pages, templates, and static files. It downloads dependencies through pip.
+
+Pushes, pull requests, and releases use the same reusable checks workflow. A
+release rechecks its exact commit, verifies that its tag matches the wheel
+version (an optional `v` prefix is accepted), and publishes the same distributions
+that passed the installed-wheel check. Publishing remains subject to the
+repository's PyPI environment and Trusted Publisher configuration.
+
+## License and attribution
+
+This project is derived from work by Yasser Toruno and adapted for Huey by
+Scott Sharkey, LANshark Consulting Group, LLC. It is distributed under the
+[MIT License](LICENSE), with both the original and adaptation copyright notices retained.

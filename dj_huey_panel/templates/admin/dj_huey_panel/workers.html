@@ -1,0 +1,5 @@
+{% extends "admin/dj_huey_panel/base.html" %}
+{% block tab_content %}<div class="module"><h2>Consumer Configuration</h2>
+<p>Live consumer status is unavailable. These settings describe configured consumers and do not establish that they are running.</p>
+{% if consumer_settings %}{% include "admin/dj_huey_panel/_config.html" with config=consumer_settings %}{% else %}<p>No consumer settings are explicitly configured. Huey's consumer defaults apply.</p>{% endif %}
+</div>{% endblock %}

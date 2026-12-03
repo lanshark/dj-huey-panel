@@ -1,0 +1,5 @@
+{% extends "admin/dj_huey_panel/base.html" %}
+{% block tab_content %}<div class="module"><h2>Configured Queues</h2>
+<table><thead><tr><th>Queue</th><th>Storage</th><th>Pending</th><th>Scheduled</th><th>Inspection</th>{% if history_enabled %}<th>History recording</th>{% endif %}</tr></thead><tbody>
+{% for queue in queues %}<tr><td><a href="{% url 'dj_huey_panel:queue_detail' queue.name %}">{{ queue.name }}</a></td><td>{{ queue.storage }}</td><td>{{ queue.pending|default_if_none:"Unknown" }}</td><td>{{ queue.scheduled|default_if_none:"Unknown" }}</td><td>{{ queue.error|default:"Available" }}</td>{% if history_enabled %}<td>{% if queue.history_health.status == "failure" %}<strong>Needs attention</strong> ({{ queue.history_health.error_type }}){% elif queue.history_health.status == "unavailable" %}Unavailable{% else %}No failures reported{% endif %}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{% endblock %}

@@ -26,3 +26,4 @@ mkdocs-material==9.7.7
 # extra dj-panel tools
 dj-redis-panel
 dj-cache-panel
+-e .[dev,redis]

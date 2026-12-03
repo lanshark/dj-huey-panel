@@ -1,0 +1,5 @@
+{% extends "admin/dj_huey_panel/base.html" %}
+{% block tab_content %}<div class="module"><h2>Periodic Tasks</h2>
+<p>Registered periodic task definitions are separate from delayed task instances in the schedule. Huey stores a schedule predicate; the original cron expression is not available through its registry.</p>
+<table><thead><tr><th>Task</th><th>Schedule</th></tr></thead><tbody>{% for task in periodic_tasks %}<tr><td><code>{{ task.name }}</code></td><td>{{ task.schedule }}</td></tr>{% empty %}<tr><td colspan="2">No periodic tasks are registered.</td></tr>{% endfor %}</tbody></table>
+</div>{% endblock %}

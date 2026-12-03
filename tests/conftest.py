@@ -1,44 +1,41 @@
-"""
-Pytest configuration for Django Celery Panel tests.
+import pytest
 
-This configuration enables pytest-django to work with Django TestCase classes.
-"""
-
-import os
-import sys
-import django
-from django.conf import settings
+from dj_huey_panel.queues import get_queue, queue_names
 
 
-def pytest_configure(config):
-    """Configure Django for pytest."""
-    # Add the example_project directory to Python path for Django settings
-    example_project_path = os.path.join(
-        os.path.dirname(os.path.dirname(__file__)), "example_project"
-    )
-    if example_project_path not in sys.path:
-        sys.path.insert(0, example_project_path)
+def pytest_addoption(parser):
+    parser.addoption("--run-service-tests", action="store_true", help="Run Redis/PostgreSQL integration tests")
 
-    # Set TEST_DB_BACKEND environment variable (defaults to sqlite for local development)
-    test_db_backend = os.environ.get("TEST_DB_BACKEND", "sqlite").lower()
 
-    # Configure DB_ENGINE for the example_project settings to use
-    # This must be set BEFORE Django setup
-    if test_db_backend == "postgresql":
-        os.environ.setdefault("DB_ENGINE", "postgresql")
-        # Set PostgreSQL connection defaults for tests
-        os.environ.setdefault("POSTGRES_HOST", "localhost")
-        os.environ.setdefault("POSTGRES_PORT", "5432")
-        os.environ.setdefault("POSTGRES_USER", "postgres")
-        os.environ.setdefault("POSTGRES_PASSWORD", "postgres")
-        os.environ.setdefault("POSTGRES_DB", "postgres")
-    else:
-        os.environ.setdefault("DB_ENGINE", "sqlite")
+def pytest_collection_modifyitems(config, items):
+    if config.getoption("--run-service-tests"):
+        return
+    skip = pytest.mark.skip(reason="Use --run-service-tests with isolated Redis/PostgreSQL services")
+    for item in items:
+        if "integration" in item.keywords:
+            item.add_marker(skip)
 
-    # Set Celery broker URL (defaults to localhost for tests)
-    os.environ.setdefault("CELERY_BROKER_URL", "redis://localhost:6379/0")
 
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "example_project.settings")
+@pytest.fixture(autouse=True)
+def reset_queues():
+    queues = [get_queue(name) for name in queue_names()]
+    registries = [(dict(huey._registry._registry), list(huey._registry._periodic_tasks)) for huey in queues]
+    for huey in queues:
+        huey.flush()
+    yield
+    for huey, (tasks, periodic) in zip(queues, registries):
+        huey.flush()
+        huey._registry._registry = tasks
+        huey._registry._periodic_tasks = periodic
 
-    if not settings.configured:
-        django.setup()
+
+@pytest.fixture
+def huey():
+    return get_queue("default")
+
+
+@pytest.fixture
+def staff_client(client, django_user_model):
+    user = django_user_model.objects.create_user("staff", is_staff=True)
+    client.force_login(user)
+    return client

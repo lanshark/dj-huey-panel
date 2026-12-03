@@ -1,0 +1,2 @@
+{% if summary.error %}<p class="errornote">{{ summary.error }}</p>{% else %}
+<table><tbody><tr><th scope="row">Pending tasks</th><td>{{ summary.pending }}</td></tr><tr><th scope="row">Scheduled tasks</th><td>{{ summary.scheduled }}</td></tr></tbody></table>{% endif %}

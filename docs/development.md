@@ -1,162 +1,58 @@
 # Development
 
-Contributing to Django Celery Panel or setting up for local development.
-
-## Prerequisites
-
-- Python 3.9+
-- Git
-- Docker (recommended)
-
-## Setup
-
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/yassi/dj-celery-panel.git
-cd dj-celery-panel
+```sh
+python -m pip install -e '.[dev,redis]'
+python -m pytest
+python example_project/manage.py check
+python example_project/manage.py makemigrations --check --dry-run
+python -m build
+python tools/check_wheel.py dist/*.whl
+mkdocs build --strict
 ```
 
-### 2. Choose Development Environment
+The example defaults to SQLite for Django and Huey. From `example_project/`, run
+`migrate`, `createsuperuser`, and `runserver`, then start two separate consumers:
+`python manage.py djangohuey --queue default` and
+`python manage.py djangohuey --queue emails`.
 
-#### Option A: Docker (Recommended)
+The staff-only launcher is at `/tasks/`. It creates success, delayed, failed,
+retrying, and email-queue tasks. The panel is at `/admin/dj-huey-panel/`.
+Set `HUEY_REDIS_URL` to switch the example queues to Redis. Docker Compose
+provides Redis and the web/consumer processes, with consumers waiting for the web
+server's post-migration health check. Redis is the only separate service required.
 
-```bash
-make docker_up       # Start all services
-make docker_shell    # Open shell in container
+Unit tests execute real MemoryHuey tasks. The process test uses isolated SQLite
+files to verify signals in separate Django application and consumer processes.
+
+## Redis and PostgreSQL integration tests
+
+```sh
+python -m pip install -e '.[dev,integration]'
+export HUEY_PANEL_TEST_REDIS_URL=redis://localhost:6379/0
+export HUEY_PANEL_TEST_POSTGRES_DSN=postgresql://postgres:postgres@localhost:5432/postgres
+python -m pytest tests/test_services.py --run-service-tests -v
 ```
 
-#### Option B: Local Environment
+Use isolated test services. The tests create and drop uniquely named PostgreSQL
+databases, so the test role needs database creation permission. Redis data uses
+unique queue namespaces; the tests never flush the Redis database. Coverage
+includes regular and priority Redis queues, scheduling, preserved results, retries,
+and overlapping executions writing PostgreSQL history from separate consumers.
 
-```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+Service tests are skipped in a normal test run. With `--run-service-tests`, missing
+endpoints or unavailable services fail the run. CI runs them in a dedicated job
+with Redis 7 and PostgreSQL 16.
 
-# Install package and dependencies
-make install
-# or
-pip install -e .
-pip install -r requirements.txt
-```
+## Installed wheel and release checks
 
-### 3. Set Up Example Project
+`tools/check_wheel.py` creates clean virtual environments outside the repository,
+installs the wheel through pip, and checks native Huey without the optional
+`django-huey` package and named queues with that extra. It verifies migrations,
+permissions, redaction, Admin pages, templates, and collected static files.
+An optional `--django 'Django~=4.2.0'` argument constrains the installed Django
+version. `--release-tag v0.1.0` also validates the artifact's version against a tag.
 
-```bash
-cd example_project
-python manage.py migrate
-python manage.py createsuperuser
-```
-
-### 4. Run Development Server
-
-```bash
-python manage.py runserver
-```
-
-Visit: `http://127.0.0.1:8000/admin/`
-
-## Testing
-
-The test suite requires a running instance of Celery with at least one worker, as well as Redis and PostgreSQL services. The tests verify the monitoring functionality against real Celery workers.
-
-### Prerequisites for Tests
-
-1. **Redis** - Running on `localhost:6379`
-2. **PostgreSQL** - Running on `localhost:5432` (or use SQLite locally)
-3. **Celery Worker** - At least one worker connected to the broker
-
-### Run All Tests
-
-#### Docker (Recommended)
-
-```bash
-# Docker automatically starts all required services including workers
-make test_docker
-```
-
-#### Local Environment
-
-```bash
-# Terminal 1: Start Redis (if not already running)
-docker run -d -p 6379:6379 redis:7
-
-# Terminal 2: Start PostgreSQL (optional, or use SQLite)
-docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16
-
-# Terminal 3: Start Celery worker
-cd example_project
-python manage.py migrate
-celery -A example_project worker --loglevel=info
-
-# Terminal 4: Run tests
-make test_local
-```
-
-### Run Specific Tests
-
-```bash
-pytest tests/test_admin.py -v
-pytest tests/test_admin.py::TestAdminIntegration::test_celery_panel_appears_in_admin_index
-```
-
-### With Coverage
-
-```bash
-pytest --cov=dj_celery_panel tests/
-```
-
-### GitHub Actions
-
-The CI pipeline automatically:
-1. Starts Redis and PostgreSQL services
-2. Runs database migrations
-3. Starts a Celery worker in detached mode
-4. Executes the test suite
-5. Uploads coverage reports
-
-## Project Structure
-
-```
-dj-celery-panel/
-├── dj_celery_panel/          # Main package
-│   ├── views.py              # Django views
-│   ├── urls.py               # URL patterns
-│   ├── models.py             # Placeholder model
-│   ├── admin.py              # Admin integration
-│   └── templates/            # HTML templates
-├── tests/                    # Test suite
-│   ├── base.py               # Test base class
-│   ├── test_admin.py         # Admin integration tests
-│   └── conftest.py           # Pytest configuration
-├── example_project/          # Example Django project
-├── docs/                     # Documentation
-└── Makefile                  # Development commands
-```
-
-## Code Style
-
-- Follow PEP 8
-- Use type hints where helpful
-- Write docstrings for public methods
-- Keep functions focused and small
-
-## Makefile Commands
-
-```bash
-make install        # Install dependencies
-make test_local     # Run tests locally
-make test_docker    # Run tests in Docker
-make docker_up      # Start Docker services
-make docker_down    # Stop Docker services
-make docker_shell   # Open shell in container
-```
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Run test suite
-6. Submit pull request
+The reusable checks workflow is shared by pushes, pull requests, and releases.
+Release jobs check out the exact release commit; publishing downloads the same
+distributions that passed all checks, rather than rebuilding them. Configure
+PyPI Trusted Publishing and the repository's `pypi` environment before releasing.

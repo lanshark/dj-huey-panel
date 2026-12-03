@@ -1,0 +1,54 @@
+"""Install a built wheel into clean environments and smoke-test both integrations."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import venv
+import zipfile
+from email.parser import Parser
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from packaging.version import Version
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("wheel", type=Path)
+    parser.add_argument("--django", help="Optional Django requirement, e.g. Django~=4.2.0")
+    parser.add_argument("--release-tag", default="", help="Require a matching version, optionally prefixed by v")
+    args = parser.parse_args()
+    wheel = args.wheel.resolve(strict=True)
+    with zipfile.ZipFile(wheel) as archive:
+        metadata_name = next(name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
+        metadata = Parser().parsestr(archive.read(metadata_name).decode())
+    if args.release_tag and Version(args.release_tag.removeprefix("v")) != Version(metadata["Version"]):
+        parser.error(f"Release tag {args.release_tag!r} does not match wheel version {metadata['Version']!r}")
+
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    for name in ("PYTHONPATH", "PYTHONHOME", "DJANGO_SETTINGS_MODULE"):
+        env.pop(name, None)
+    with TemporaryDirectory(prefix="dj-huey-panel-wheel-") as temporary:
+        root = Path(temporary)
+        working = root / "application"
+        working.mkdir()
+        script = working / "wheel_smoke.py"
+        shutil.copyfile(Path(__file__).with_name("wheel_smoke.py"), script)
+        for integration in ("native", "named"):
+            destination = root / integration
+            venv.EnvBuilder(with_pip=True).create(destination)
+            python = destination / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+            requirement = str(wheel) + ("[django-huey]" if integration == "named" else "")
+            requirements = [requirement] + ([args.django] if args.django else [])
+            subprocess.run(
+                [str(python), "-m", "pip", "install", "--disable-pip-version-check", *requirements],
+                cwd=working,
+                env=env,
+                check=True,
+            )
+            subprocess.run([str(python), str(script), integration], cwd=working, env=env, check=True)
+
+
+if __name__ == "__main__":
+    main()

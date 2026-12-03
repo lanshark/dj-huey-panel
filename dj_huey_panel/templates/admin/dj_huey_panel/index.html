@@ -1,0 +1,5 @@
+{% extends "admin/dj_huey_panel/base.html" %}
+{% block tab_content %}
+<div class="module"><h2>Queue overview</h2>{% include "admin/dj_huey_panel/_summary.html" %}{% include "admin/dj_huey_panel/_config.html" %}</div>
+<div class="module"><h2>Registered Tasks</h2><ul>{% for task in registered_tasks %}<li><code>{{ task }}</code></li>{% empty %}<li>No tasks are registered in this process.</li>{% endfor %}</ul></div>
+{% endblock %}

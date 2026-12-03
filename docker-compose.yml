@@ -1,68 +1,40 @@
-version: "3.9"
-
 services:
-  postgres:
-    image: postgres:16
-    ports:
-      - "5432:5432"
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=postgres
-
   redis:
     image: redis:7
-    ports:
-      - "6379:6379"
-
-  # Development container
-  dev: &dev
+  web: &app
     build:
       context: .
       dockerfile: example_project/Dockerfile
-    ports:
-      - "8000:8000"
+    working_dir: /app/example_project
     volumes:
       - .:/app
-    working_dir: /app/example_project
-    tty: true
-    stdin_open: true
+    environment:
+      HUEY_REDIS_URL: redis://redis:6379/0
     depends_on:
       - redis
-    command: "/bin/bash"
-
-  default_worker:
-    <<: *dev
-    tty: false
-    ports: []
-    command: celery -A example_project worker -n default-worker -l info
-
-  email_worker:
-    <<: *dev
-    tty: false
-    ports: []
-    command: celery -A example_project worker -n email-worker -Q email -l info
-
-  heavy_worker:
-    <<: *dev
-    tty: false
-    ports: []
-    command: celery -A example_project worker -n heavy-worker -Q heavy -l info
-
-  periodic_worker:
-    <<: *dev
-    tty: false
-    ports: []
-    command: celery -A example_project worker -n periodic-worker -Q periodic -l info
-
-  beat:
-    <<: *dev
-    tty: false
-    ports: []
-    command: celery -A example_project beat -l info
-
-  flower:
-    <<: *dev
     ports:
-      - "5555:5555"
-    command: celery -A example_project flower --broker=redis://redis:6379/0
+      - "8000:8000"
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/admin/login/')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  default_consumer:
+    <<: *app
+    ports: []
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    command: python manage.py djangohuey --queue default
+  email_consumer:
+    <<: *app
+    ports: []
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    command: python manage.py djangohuey --queue emails

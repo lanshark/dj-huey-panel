@@ -1,0 +1,32 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block title %}{{ title }} | DJ Huey Panel{% endblock %}
+{% block extrahead %}{{ block.super }}
+{% if dj_cr_load_default_css %}<link rel="stylesheet" href="{% static 'dj_huey_panel/css/styles.css' %}">{% endif %}
+{{ dj_cr_extra_css }}
+{% endblock %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> &rsaquo; <a href="{% url 'dj_huey_panel:index' %}?{{ queue_query }}">DJ Huey Panel</a></div>{% endblock %}
+{% block content %}
+<div class="huey-panel">
+<div class="module"><nav class="huey-tabs" aria-label="Huey panel">
+{% for item in navigation %}
+<a class="huey-tab{% if item.active %} huey-tab-active{% endif %}" href="{{ item.url }}?{{ queue_query }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+{% endfor %}
+</nav></div>
+<form method="get" class="module"><label for="huey-queue">Queue:</label>
+<select id="huey-queue" name="queue">{% for name in queue_names %}<option value="{{ name }}"{% if name == queue_name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+<button type="submit">Select queue</button></form>
+{% if history_health.enabled %}
+<aside class="huey-recording-health{% if history_health.status != 'no_failures' %} huey-health-warning{% endif %}" aria-label="History recording health">
+{% if history_health.status == "failure" %}
+<p role="alert"><strong>History recording needs attention.</strong> Last reported failure: {{ history_health.failed_at|date:"Y-m-d H:i:s T" }} ({{ history_health.operation }}, {{ history_health.error_type }}). Task history may be incomplete. Check the server logs.</p>
+{% elif history_health.status == "unavailable" %}
+<p>History recording health is unavailable. Check queue storage connectivity.</p>
+{% else %}
+<p>History recording: no failures have been reported.</p>
+{% endif %}
+</aside>
+{% endif %}
+{% block tab_content %}{% endblock %}
+</div>
+{% endblock %}

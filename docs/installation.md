@@ -1,84 +1,32 @@
 # Installation
 
-## Prerequisites
+For named queues, install from the repository with
+`python -m pip install -e '.[django-huey]'`. Use
+`python -m pip install -e '.[django-huey,redis]'` for Redis storage.
 
-- Django 4.2+
-- Celery 5.0+
-- A running Celery broker (Redis, RabbitMQ, etc.)
-- At least one Celery worker (for monitoring functionality)
-
-## 1. Install the Package
-
-```bash
-pip install dj-celery-panel
-```
-
-## 2. Add to Django Settings
-
-Add `dj_celery_panel` to your `INSTALLED_APPS`:
+Add `django_huey` and `dj_huey_panel` to `INSTALLED_APPS` alongside the normal
+Django Admin dependencies. Keep your existing `DJANGO_HUEY` queue configuration.
 
 ```python
-INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'dj_celery_panel',  # Add this
-    # ... your other apps
-]
-```
-
-## 3. Include URLs
-
-Add the Celery Panel URLs to your main `urls.py`:
-
-```python
-from django.contrib import admin
-from django.urls import path, include
-
 urlpatterns = [
-    path('admin/dj-celery-panel/', include('dj_celery_panel.urls')),
-    path('admin/', admin.site.urls),
+    path("admin/dj-huey-panel/", include("dj_huey_panel.urls")),
+    path("admin/", admin.site.urls),
 ]
 ```
 
-## 4. Configure Celery
+Active staff users can open the panel from Django Admin. Run a consumer for each
+queue with `python manage.py djangohuey --queue QUEUE_ALIAS`.
 
-Ensure you have Celery properly configured in your Django settings:
+For native Huey integration, install `huey.contrib.djhuey` instead of
+`django_huey`, configure `HUEY`, and use `run_huey`. The panel alias is `default`.
+Use the base package (`python -m pip install -e .`) for this integration, adding
+the `redis` extra if needed. `django-huey` is an optional dependency.
 
-```python
-# settings.py
-CELERY_BROKER_URL = 'redis://localhost:6379/0'  # Your broker URL
-CELERY_RESULT_BACKEND = 'django-db'  # or your preferred backend
-```
+For history, also install `dj_huey_panel.history`, set `TRACK_TASKS=True` in
+`DJ_HUEY_PANEL_SETTINGS`, and run `python manage.py migrate`. Restart web and
+consumer processes. Inspecting queues alone needs no history tables.
 
-## 5. Run Migrations
-
-```bash
-python manage.py migrate
-```
-
-## 6. Start Celery Worker
-
-The panel requires at least one running Celery worker to display worker and queue information:
-
-```bash
-celery -A your_project worker --loglevel=info
-```
-
-## 7. Access the Panel
-
-1. Start your Django development server:
-   ```bash
-   python manage.py runserver
-   ```
-
-2. Navigate to `http://127.0.0.1:8000/admin/`
-
-3. Look for the "DJ_CELERY_PANEL" section
-
-4. Click to access workers, tasks, queues, and periodic tasks
-
-That's it!
+The default access policy allows active staff users. Set `VIEW_PERMISSION` to
+`dj_huey_panel.view_panel` in `DJ_HUEY_PANEL_SETTINGS` to require the panel's
+permission as well. Run migrations and grant that permission to users or groups.
+See [Configuration](configuration.md) for access and payload redaction controls.

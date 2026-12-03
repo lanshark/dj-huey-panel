@@ -1,0 +1,92 @@
+name: Package checks
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      release_tag:
+        default: ""
+        type: string
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - python: "3.9"
+            django: "4.2"
+          - python: "3.12"
+            django: "5.2"
+          - python: "3.14"
+            django: "6.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e '.[dev,redis]' "Django~=${{ matrix.django }}.0"
+      - run: python -m pytest --cov=dj_huey_panel --cov-report=term-missing
+      - run: ruff check dj_huey_panel tests example_project tools
+      - run: ruff format --check dj_huey_panel tests example_project tools
+      - run: python example_project/manage.py check
+      - run: python example_project/manage.py makemigrations --check --dry-run
+
+  service-tests:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      postgres:
+        image: postgres:16
+        ports: ["5432:5432"]
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      HUEY_PANEL_TEST_REDIS_URL: redis://localhost:6379/0
+      HUEY_PANEL_TEST_POSTGRES_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev,integration]' 'Django~=5.2.0'
+      - run: python -m pytest tests/test_services.py --run-service-tests -v
+
+  distribution:
+    needs: [tests, service-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev]'
+      - run: mkdocs build --strict
+      - run: python -m build
+      - name: Check wheel outside the checkout
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: python tools/check_wheel.py dist/*.whl --release-tag "$RELEASE_TAG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+          if-no-files-found: error
