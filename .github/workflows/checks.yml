@@ -40,8 +40,8 @@ jobs:
           python-version: ${{ matrix.runtime.python }}
       - run: pip install -e '.[dev,redis]' "Django~=${{ matrix.runtime.django }}.0" "huey${{ matrix.huey }}"
       - run: python -m pytest --cov=dj_huey_panel --cov-report=term-missing
-      - run: ruff check dj_huey_panel tests example_project tools
-      - run: ruff format --check dj_huey_panel tests example_project tools
+      - run: ruff check dj_huey_panel tests example_project tools .github/scripts
+      - run: ruff format --check dj_huey_panel tests example_project tools .github/scripts
       - run: python example_project/manage.py check
       - run: python example_project/manage.py makemigrations --check --dry-run
 

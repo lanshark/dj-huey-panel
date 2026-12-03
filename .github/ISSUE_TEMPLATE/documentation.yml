@@ -1,0 +1,48 @@
+name: Documentation issue
+description: Report missing, incorrect, or unclear Django Huey Panel documentation.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Page URL or file and section
+      placeholder: "docs/configuration.md, History settings"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Documentation problem
+      options:
+        - "Incorrect or outdated information"
+        - "Missing explanation or example"
+        - "Installation/configuration example fails"
+        - "Broken link"
+        - "Typo or unclear wording"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What needs to change?
+      description: Describe the current text or example and the improvement needed.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Relevant versions and integration
+      description: For runnable examples, include package/Python/Django/Huey versions and native or named queues.
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording or example
+      description: Use synthetic task data and remove credentials from configuration examples.
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: "I can help update the documentation."

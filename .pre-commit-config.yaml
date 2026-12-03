@@ -1,0 +1,44 @@
+minimum_pre_commit_version: "4.0.0"
+# Copier owns these rendered assets; update them through Copier.
+exclude: ^(?:\.copier-answers\.agents\.yml$|docs/ai/|features/_template/)
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix, --exit-non-zero-on-fix]
+        files: ^(dj_huey_panel|tests|example_project|tools|\.github/scripts)/
+        types_or: [python, pyi]
+      - id: ruff-format
+        files: ^(dj_huey_panel|tests|example_project|tools|\.github/scripts)/
+        types_or: [python, pyi]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        # Preserve literal template/static output and generated ignore-file text.
+        types_or: [python, pyi, yaml, toml, json, markdown, shell, makefile, ini]
+      - id: trailing-whitespace
+        types_or: [python, pyi, yaml, toml, json, markdown, shell, makefile, ini]
+        args: [--markdown-linebreak-ext=md]
+      - id: check-json
+      - id: check-yaml
+        exclude: ^mkdocs\.yml$
+      - id: check-yaml
+        name: Check MkDocs YAML syntax
+        files: ^mkdocs\.yml$
+        args: [--unsafe]
+      - id: check-toml
+      - id: debug-statements
+      - id: check-builtin-literals
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: detect-private-key
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict, --config-file, .yamllint.yaml]

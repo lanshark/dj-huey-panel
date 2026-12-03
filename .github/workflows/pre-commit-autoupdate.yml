@@ -1,0 +1,57 @@
+name: Dependency auto-update
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dependency-autoupdate
+  cancel-in-progress: false
+jobs:
+  auto-update:
+    if: github.repository == 'lanshark/dj-huey-panel'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check maintenance credentials
+        id: credentials
+        env:
+          AUTOUPDATE_PAT: ${{ secrets.AUTOUPDATE_PAT }}
+        run: |
+          if [ -n "$AUTOUPDATE_PAT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Configure AUTOUPDATE_PAT as described in CONTRIBUTING.md to enable updates." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v7.0.1
+        if: steps.credentials.outputs.enabled == 'true'
+        with:
+          ref: main
+      - name: Install uv
+        if: steps.credentials.outputs.enabled == 'true'
+        uses: astral-sh/setup-uv@v10.4.0
+      - name: Update root pre-commit hooks
+        if: steps.credentials.outputs.enabled == 'true'
+        run: uv tool run pre-commit autoupdate --config .pre-commit-config.yaml
+      - name: Update numeric GitHub Action pins
+        if: steps.credentials.outputs.enabled == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/update_action_pins.py
+      - name: Create maintenance pull request
+        if: steps.credentials.outputs.enabled == 'true'
+        uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ secrets.AUTOUPDATE_PAT }}
+          base: main
+          branch: update/dependency-autoupdate
+          add-paths: |
+            .pre-commit-config.yaml
+            .github/workflows/*.yml
+          title: Update pre-commit hooks and GitHub Actions
+          commit-message: Update pre-commit hooks and GitHub Actions
+          body: |
+            Update this package's root pre-commit hooks and numeric Action pins.
+            SHA-pinned actions, named channels, and local workflows are preserved.
+            Review the version changes and CI results before merging.

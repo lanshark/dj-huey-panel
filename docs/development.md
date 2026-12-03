@@ -10,8 +10,8 @@ python -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[dev,redis]'
 python -m pytest
-ruff check dj_huey_panel tests example_project tools
-ruff format --check dj_huey_panel tests example_project tools
+ruff check dj_huey_panel tests example_project tools .github/scripts
+ruff format --check dj_huey_panel tests example_project tools .github/scripts
 python example_project/manage.py check
 python example_project/manage.py makemigrations --check --dry-run
 python -m hatch build
@@ -22,6 +22,12 @@ mkdocs build --strict
 On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell. Build into
 an empty output directory, or pass an explicit wheel filename to the wheel check
 if `dist/` contains several versions.
+
+For local Git hooks, install `python -m pip install 'pre-commit>=4'`, run
+`pre-commit install`, then `pre-commit run --all-files`. Root `CONTRIBUTING.md`
+describes the hook scope, issue/PR guidance, Discussions, and maintenance token
+setup. The hooks use the same Ruff configuration and two-space YAML convention
+as the repository; maintenance Python scripts are included in CI's Ruff checks.
 
 ## Run the example
 

@@ -54,6 +54,8 @@ those layer on top of this file.
 
 ## Additional Validation
 
+- Contributor/maintenance changes: run pre-commit and include `.github/scripts`
+  with `dj_huey_panel tests example_project tools` in Ruff lint/format checks.
 - Docs: `mkdocs build --strict`.
 - Django: `python example_project/manage.py check` and
   `python example_project/manage.py makemigrations --check --dry-run`.

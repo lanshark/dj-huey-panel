@@ -1,0 +1,43 @@
+name: Question / help
+description: Ask a specific Django Huey Panel setup or usage question.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For general discussion and ideas, use https://github.com/lanshark/dj-huey-panel/discussions.
+        For security-sensitive reports, follow SECURITY.md instead of posting publicly.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question and desired outcome
+      description: Explain the task you are trying to accomplish and where you need help.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versions and setup
+      description: Include panel/Python/Django/Huey versions, native or named queues, storage, and history settings.
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Sanitized configuration or logs
+      description: Include only relevant settings; remove credentials, broker passwords, and private task payloads.
+  - type: textarea
+    id: attempted
+    attributes:
+      label: What have you tried?
+      description: Include relevant documentation links and the result of your attempts.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before submitting
+      options:
+        - label: "I checked the documentation and existing issues/discussions."
+          required: true
+        - label: "I removed credentials and private application data."
+          required: true
