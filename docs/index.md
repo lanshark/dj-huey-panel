@@ -14,6 +14,8 @@ and does not require Django Debug Toolbar.
   styling, cleanup, and custom backends.
 - [Features and limits](features.md): navigation, task lookup, history states,
   and the limits of live inspection.
+- [Compatibility](compatibility.md): supported runtimes, deployment coverage,
+  and Huey 3 audit findings.
 - [Troubleshooting](troubleshooting.md): setup errors, missing tasks, recording
   failures, and storage issues.
 - [Development](development.md): run the example, tests, documentation, and

@@ -76,14 +76,25 @@ The reusable CI workflow currently runs these Python/Django pairs:
 
 | Python | Django |
 | --- | --- |
-| 3.9 | 4.2 |
 | 3.12 | 5.2 |
+| 3.14 | 5.2 |
 | 3.14 | 6.0 |
+| 3.14 | 6.1 |
 
-Each job installs dependencies within the package's declared ranges. These are
+Each pair runs with `huey~=2.6.0` and `huey>=3,<4`. A ninth minimum-version job
+uses Python 3.12 / Django 5.2 / Huey 3.0.0. These are
 the configured CI combinations; they do not assert coverage of every supported
 Python, Django, or Huey version. Service and distribution jobs use Python 3.12;
-the service job constrains Django to 5.2.
+the service jobs constrain Django to 5.2 and run both Huey majors.
+
+The baseline is Python 3.12 / Django 5.2 LTS / Huey 2.6. All supported jobs use
+the declared Huey range `>=2.6,<4`, with explicit constraints per job so that
+Huey 2.6 coverage is retained. The Django 6.0 lane is transitional and should
+be reviewed by April 2027. The
+[runtime ADR](adr/0004-support-huey-2-and-3.md) records this
+policy. Huey 3 installs resolve normally through the supported package constraint.
+The [compatibility report](compatibility.md#huey-3-audit) records the Huey 3.5.4
+audit, the timeout/rate-limit fixes, and validation of the supported runtime.
 
 ## Redis and PostgreSQL integration tests
 
@@ -115,8 +126,13 @@ wheel contains only `dj_huey_panel` and distribution metadata. Documentation,
 tests, examples, and release tools remain available in the source archive.
 It then verifies migrations, permissions, redaction, recording health, history
 cleanup, Admin pages, templates, and collected static files.
-An optional `--django 'Django~=4.2.0'` argument constrains the installed Django
+When testing Huey 3, the smoke script also checks timeout/rate-limit
+history, display redaction, and preserved application errors in each integration.
+An optional `--django 'Django~=5.2.0'` argument constrains the installed Django
 version. `--release-tag v0.1.0` also validates the artifact's version against a tag.
+Use `--huey 'huey~=2.6.0'` or `--huey 'huey>=3,<4'` to select a Huey series.
+CI runs both selections against the same built wheel, with normal pip dependency
+resolution in native and named integration environments.
 
 The reusable checks workflow is shared by pushes, pull requests, and releases.
 Release jobs check out the exact release commit; publishing downloads the same

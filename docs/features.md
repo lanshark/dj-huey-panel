@@ -62,10 +62,13 @@ to the parent task record.
 | `RETRY` | A retry was reported or an already attempted task was re-enqueued/scheduled. |
 | `SUCCESS` | A completion event was observed. |
 | `FAILURE` | An error event was observed with no retries remaining. |
+| `TIMEOUT`, `RATE_LIMITED` | Huey 3 outcomes; later retry events can leave the parent `RETRY`. |
 | `REVOKED`, `EXPIRED`, `CANCELED`, `LOCKED`, `INTERRUPTED` | The corresponding Huey event was observed; later retry events can change the parent state. |
 
 The parent represents the last observed state. An individual attempt's failure,
 cancellation, or lock rejection can coexist with a parent waiting to retry.
+Huey 3 also preserves timeout/rate-limit outcomes per attempt. Those events have
+dedicated regression coverage; see the [compatibility policy](compatibility.md).
 States are not a guarantee that a process is currently running or has stopped.
 By default, history stores metadata and error summaries. Argument, keyword
 argument, result, and traceback representations require
@@ -93,4 +96,7 @@ cron text from schedule predicates. Definitions in installed applications'
 must be imported by your application in both web and consumer processes.
 
 The backend isolates access to private registry enumeration APIs, and supports
-Huey 2.5/2.6 rather than claiming Huey 3 compatibility.
+Huey 2.6 and 3.x. The runtime baseline is
+Python 3.12 and Django 5.2; see the
+[compatibility policy](adr/0004-support-huey-2-and-3.md) and
+[CI matrix](development.md#checks).

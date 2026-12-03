@@ -5,6 +5,7 @@ import traceback
 
 from django.db import connection, transaction
 from django.utils import timezone
+from huey import exceptions as huey_exceptions
 from huey.exceptions import CancelExecution, RetryTask, TaskLockedException
 
 from dj_huey_panel.conf import get_config, history_enabled, normalize_eta
@@ -46,6 +47,8 @@ def store_signal(name, huey, signal, task, exc=None):
         "canceled": "CANCELED",
         "locked": "LOCKED",
         "interrupted": "INTERRUPTED",
+        "timeout": "TIMEOUT",
+        "rate-limited": "RATE_LIMITED",
         "error": "FAILURE",
     }
     if signal not in states:
@@ -91,10 +94,12 @@ def store_signal(name, huey, signal, task, exc=None):
             "CANCELED",
             "LOCKED",
             "INTERRUPTED",
+            "TIMEOUT",
+            "RATE_LIMITED",
         }
         record.date_done = now if terminal else None
         record.save()
-        if signal in ("interrupted", "canceled", "locked"):
+        if signal in ("interrupted", "canceled", "locked", "timeout", "rate-limited"):
             record.attempts.filter(number=record.attempt_count).update(status=states[signal], date_done=now)
 
 
@@ -118,6 +123,11 @@ def store_outcome(name, huey, task, value, exc):
             status = "CANCELED"
         elif isinstance(exc, TaskLockedException):
             status = "LOCKED"
+        # These exception classes are absent from Huey 2.6.
+        elif isinstance(exc, getattr(huey_exceptions, "TaskTimeout", ())):
+            status = "TIMEOUT"
+        elif isinstance(exc, getattr(huey_exceptions, "RateLimitExceeded", ())):
+            status = "RATE_LIMITED"
         else:
             status = "FAILURE"
         error = task_value(exc, field="error", queue=name, task_name=record.name) if exc is not None else ""

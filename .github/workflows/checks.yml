@@ -12,24 +12,33 @@ permissions:
   contents: read
 jobs:
   tests:
+    name: Python ${{ matrix.runtime.python }} / Django ${{ matrix.runtime.django }} / Huey ${{ matrix.huey }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        include:
-          - python: "3.9"
-            django: "4.2"
+        runtime:
           - python: "3.12"
             django: "5.2"
           - python: "3.14"
+            django: "5.2"
+          - python: "3.14"
             django: "6.0"
+          - python: "3.14"
+            django: "6.1"
+        huey: ["~=2.6.0", ">=3,<4"]
+        include:
+          - runtime:
+              python: "3.12"
+              django: "5.2"
+            huey: "==3.0.0"
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
-      - run: pip install -e '.[dev,redis]' "Django~=${{ matrix.django }}.0"
+          python-version: ${{ matrix.runtime.python }}
+      - run: pip install -e '.[dev,redis]' "Django~=${{ matrix.runtime.django }}.0" "huey${{ matrix.huey }}"
       - run: python -m pytest --cov=dj_huey_panel --cov-report=term-missing
       - run: ruff check dj_huey_panel tests example_project tools
       - run: ruff format --check dj_huey_panel tests example_project tools
@@ -37,7 +46,11 @@ jobs:
       - run: python example_project/manage.py makemigrations --check --dry-run
 
   service-tests:
+    name: Redis/PostgreSQL / Huey ${{ matrix.huey }}
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        huey: ["~=2.6.0", ">=3,<4"]
     services:
       redis:
         image: redis:7
@@ -65,7 +78,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e '.[dev,integration]' 'Django~=5.2.0'
+      - run: pip install -e '.[dev,integration]' 'Django~=5.2.0' "huey${{ matrix.huey }}"
       - run: python -m pytest tests/test_services.py --run-service-tests -v
 
   distribution:
@@ -84,7 +97,9 @@ jobs:
       - name: Check wheel outside the checkout
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
-        run: python tools/check_wheel.py dist/*.whl --release-tag "$RELEASE_TAG"
+        run: |
+          python tools/check_wheel.py dist/*.whl --release-tag "$RELEASE_TAG" --django 'Django~=5.2.0' --huey 'huey~=2.6.0'
+          python tools/check_wheel.py dist/*.whl --release-tag "$RELEASE_TAG" --django 'Django~=6.1.0' --huey 'huey>=3,<4'
       - uses: actions/upload-artifact@v4
         with:
           name: release-dists

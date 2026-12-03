@@ -34,7 +34,16 @@ Current limits:
 - No task cancellation, manual retry, revocation, queue purge, or live consumer
   heartbeat/process inventory.
 - No reconstruction of past executions or reconciliation of missed history events.
-- No claim of Huey 3 compatibility.
+
+Confirmed scope decisions:
+
+- Panel history on Django's `default` database alias is sufficient; non-default
+  history routing is outside the supported scope.
+- Integration with Django's default `admin.site` is sufficient; custom AdminSite
+  support is not required.
+- The primary runtime baseline is Python 3.12 / Django 5.2 LTS / Huey 2.6, with
+  Python 3.14 coverage for Django 5.2, 6.0, and 6.1. Huey 3 is supported alongside
+  Huey 2.6, including timeout/rate-limit history and both integration paths.
 
 ## Goals and Success Criteria
 
@@ -45,7 +54,7 @@ These are current engineering checks rather than newly agreed product targets.
 Questions for the maintainer:
 
 - Which additional functionality should be delivered before the first push/release?
-- Which deployment environments and compatibility combinations are priorities?
+- Which production deployment environments should receive explicit validation?
 - What user-facing outcomes and performance targets define a successful release?
 
 ## Open Product Questions

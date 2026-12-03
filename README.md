@@ -2,7 +2,13 @@
 
 Inspect Huey task queues from Django Admin, with optional Django Control Room discovery.
 Supports named queues from `django-huey` and the single queue provided by
-`huey.contrib.djhuey`. Python 3.9+, Django 4.2+, Huey 2.5/2.6, and django-huey 1.3.
+`huey.contrib.djhuey`. Python 3.12+, Django 5.2+, Huey 2.6 or 3.x, and django-huey 1.3.
+
+The primary baseline is Python 3.12 / Django 5.2 LTS / Huey 2.6. CI also covers
+Python 3.14 with Django 5.2, 6.0, and 6.1, on both Huey majors. A minimum Huey
+3.0.0 lane covers Python 3.12 / Django 5.2. Django 6.0 remains a transitional
+compatibility lane, with support-policy review scheduled by April 2027.
+See [compatibility coverage and the Huey 3 audit](docs/compatibility.md).
 
 The panel displays pending and scheduled tasks, registered periodic tasks, queue
 counts, consumer configuration, and optionally persistent execution history.
@@ -225,7 +231,7 @@ retains schedule predicates, so the panel does not claim to reconstruct cron tex
 
 Queue enumeration and task registry access are isolated in `queues.py` and
 `backends.py`, because the integrations do not provide public enumeration APIs.
-Support is constrained to Huey 2.x; compatibility with Huey 3 is not claimed.
+Support covers Huey `>=2.6,<4`; both Huey 2.6 and 3.x are tested explicitly.
 
 ## Development example
 

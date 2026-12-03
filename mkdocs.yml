@@ -38,6 +38,7 @@ nav:
   - Getting Started:
       - Installation: installation.md
       - Configuration: configuration.md
+      - Compatibility: compatibility.md
   - Troubleshooting: troubleshooting.md
   - Development:
       - Contributor guide: development.md
@@ -46,7 +47,12 @@ nav:
       - AI workflow: ai/workflow.md
       - Python standards: ai/standards/python.md
       - Bootstrap skill: ai/skills/bootstrap-ai-docs/SKILL.md
-      - ADR template: adr/template.md
+      - Architecture decisions:
+          - History database: adr/0001-use-default-database-for-history.md
+          - Admin site: adr/0002-use-default-admin-site.md
+          - Original runtime policy (superseded): adr/0003-support-maintained-runtime-combinations.md
+          - Huey 2 and 3 support: adr/0004-support-huey-2-and-3.md
+          - ADR template: adr/template.md
 
 markdown_extensions:
   - pymdownx.highlight:

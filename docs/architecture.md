@@ -78,7 +78,7 @@ process-local; shared Redis/SQLite storage can expose markers across processes.
 
 ## Runtime, Storage, and Integrations
 
-- Runtime dependencies: Django `>=4.2` and Huey `>=2.5,<3`; Python `>=3.9`.
+- Runtime dependencies: Django `>=5.2` and Huey `>=2.6,<4`; Python `>=3.12`.
 - Optional named queues: `django-huey>=1.3,<2`.
 - Optional Redis client: the `redis` extra. The application supplies queue storage
   configuration; the panel does not provision a broker.
@@ -138,11 +138,20 @@ Record modifying prompts and verification in the relevant feature history.
   deploys docs. Repository/PyPI configuration remains an external prerequisite.
 - No push or repository recreation is part of workflow adoption.
 
+## Accepted Scope Decisions
+
+- History uses Django's `default` database alias; non-default history routing is
+  outside the supported scope. See [ADR 0001](adr/0001-use-default-database-for-history.md).
+- The panel integrates with Django's default `admin.site`; custom AdminSite
+  support is not required. See [ADR 0002](adr/0002-use-default-admin-site.md).
+- The runtime baseline is Python 3.12 / Django 5.2 LTS / Huey 2.6, with additional
+  Python 3.14 coverage for Django 5.2, 6.0, and 6.1 on Huey 2.6 and 3.x. A
+  minimum Huey 3.0.0 lane also covers the primary Python/Django baseline. See
+  [ADR 0004](adr/0004-support-huey-2-and-3.md).
+
 ## Open Architecture Questions
 
 - Which existing decisions should be recorded as retroactive, accepted ADRs?
   Candidates include read-only result preservation, optional best effort history,
-  queue-resolution boundaries, and permission/redaction policy. None has been
-  created as a project-wide ADR during bootstrap.
-- Should future history storage support non-default Django database routing?
-- Is a custom AdminSite integration or consumer heartbeat a future requirement?
+  queue-resolution boundaries, and permission/redaction policy.
+- Is a consumer heartbeat a future requirement?

@@ -19,6 +19,8 @@ OPERATIONS = frozenset(
         "canceled",
         "locked",
         "interrupted",
+        "timeout",
+        "rate-limited",
         "error",
         "outcome",
     }

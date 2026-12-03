@@ -81,6 +81,8 @@ def main():
         from django.test import Client
         from django.urls import include, path
         from django.utils import timezone
+        from huey import exceptions as huey_exceptions
+        from huey.exceptions import TaskException
 
         import dj_huey_panel
         from dj_huey_panel.history.health import read_recording_health, report_recording_failure
@@ -154,6 +156,33 @@ def main():
         assert not TaskRecord.objects.filter(pk=old_record.pk).exists()
         assert TaskRecord.objects.filter(pk=record.pk).exists()
         assert result.get() == "wheel-secret"
+
+        if hasattr(huey_exceptions, "TaskTimeout"):
+
+            @huey.task()
+            def timeout_failure() -> None:
+                raise huey_exceptions.TaskTimeout("wheel-secret")
+
+            @huey.task()
+            def rate_limit_failure() -> None:
+                raise huey_exceptions.RateLimitExceeded("wheel-secret", 0, retry=False)
+
+            for enqueue, expected in ((timeout_failure, "TIMEOUT"), (rate_limit_failure, "RATE_LIMITED")):
+                failure = enqueue()
+                huey.execute(huey.dequeue())
+                record = TaskRecord.objects.get(task_id=failure.id)
+                assert record.status == expected and record.date_done is not None
+                assert record.attempts.get().status == expected
+                assert "wheel-secret" not in record.error
+                response = client.get(f"/panel/tasks/{failure.id}/")
+                assert response.status_code == 200 and expected.encode() in response.content
+                assert b"wheel-secret" not in response.content
+                try:
+                    failure.get()
+                except TaskException as error:
+                    assert "wheel-secret" in str(error)
+                else:
+                    raise AssertionError("Expected preserved application error")
         print(
             f"Installed wheel passed: {integration} integration, migrations, permissions, redaction, "
             "history health, cleanup, templates, static files"

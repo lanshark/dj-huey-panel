@@ -2,11 +2,23 @@
 
 ## Requirements
 
-The package requires Python 3.9+, Django 4.2+, and Huey `>=2.5,<3`. Named queues
+The package requires Python 3.12+, Django 5.2+, and Huey `>=2.6,<4`. Named queues
 also require `django-huey>=1.3,<2`; the optional `redis` extra installs `redis>=4`.
 Choose a Python version supported by your Django version. The
 [CI combinations](development.md#checks) cover selected versions rather than
 every possible combination.
+
+The primary baseline is Python 3.12 / Django 5.2 LTS / Huey 2.6. Python 3.14
+coverage includes Django 5.2, 6.0, and 6.1 with both Huey majors. Django 6.0 is retained while supported,
+with review scheduled by April 2027. Older Python/Django versions are outside
+this package's support policy. Huey 3 is supported alongside Huey 2.6 through
+the native and named integration paths below; see
+[the compatibility policy](adr/0004-support-huey-2-and-3.md).
+
+To select the primary baseline explicitly, add `'Django~=5.2.0'` and
+`'huey~=2.6.0'` to an installation command below. Use `'huey>=3,<4'` to select
+Huey 3 explicitly. Unpinned commands let pip choose compatible releases from the
+declared ranges; retain the supported series used by an existing project.
 
 These instructions assume an existing Django project with Django Admin, auth,
 contenttypes, sessions, messages, and staticfiles configured. Keep its normal
@@ -18,6 +30,10 @@ virtual environment active. Use one of the integrations below. Existing queue
 configurations can be retained; the panel resolves their Huey instances rather
 than creating separate queues. Django Control Room and Django Debug Toolbar
 are not dependencies.
+
+The supported Admin integration uses Django's default `admin.site`; custom
+AdminSite support is not required. Optional history uses the Django `default`
+database alias. See the [accepted scope decisions](architecture.md#accepted-scope-decisions).
 
 ## Named queues with django-huey
 

@@ -1,4 +1,4 @@
-"""Read-only presentation backend for Huey 2.x."""
+"""Read-only presentation backend for Huey 2.6 and 3.x."""
 
 import logging
 from dataclasses import dataclass

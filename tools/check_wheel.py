@@ -16,7 +16,8 @@ from packaging.version import Version
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wheel", type=Path)
-    parser.add_argument("--django", help="Optional Django requirement, e.g. Django~=4.2.0")
+    parser.add_argument("--django", help="Optional Django requirement, e.g. Django~=5.2.0")
+    parser.add_argument("--huey", help="Optional Huey requirement, e.g. huey~=2.6.0 or huey>=3,<4")
     parser.add_argument("--release-tag", default="", help="Require a matching version, optionally prefixed by v")
     args = parser.parse_args()
     wheel = args.wheel.resolve(strict=True)
@@ -48,7 +49,7 @@ def main():
             venv.EnvBuilder(with_pip=True).create(destination)
             python = destination / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
             requirement = str(wheel) + ("[django-huey]" if integration == "named" else "")
-            requirements = [requirement] + ([args.django] if args.django else [])
+            requirements = [requirement] + [value for value in (args.django, args.huey) if value]
             subprocess.run(
                 [str(python), "-m", "pip", "install", "--disable-pip-version-check", *requirements],
                 cwd=working,
