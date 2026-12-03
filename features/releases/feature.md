@@ -59,5 +59,11 @@ Accepted
 
 - When should the repository become public?
 - Is the PyPI name available to the maintainer, and is its Trusted Publisher set up?
-- The authenticated TestPyPI account must confirm project ownership and the
-  publisher before the first rehearsal can upload.
+
+## Verified Release Preparation
+
+- The first complete TestPyPI rehearsal passed all 14 jobs on 2026-12-02 for
+  commit `850f40d` and version `0.1.0b1`, including OIDC publication, exact wheel
+  hash verification, and four native/named installation checks.
+- TestPyPI account/publisher activation is complete. Production PyPI ownership,
+  its environment/publisher, and GitHub release publication remain separate work.

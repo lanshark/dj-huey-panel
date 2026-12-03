@@ -70,6 +70,14 @@ Beta preparation commit `6de6b19` subsequently passed all 12 jobs in
 Its separate Pages deployment also succeeded. This confirms the beta metadata
 and initial documentation workflow on GitHub before TestPyPI account activation.
 
+The complete TestPyPI rehearsal for commit `850f40d` and version `0.1.0b1`
+passed all 14 jobs in
+[run 47023832557](https://github.com/lanshark/dj-huey-panel/actions/runs/47023832557).
+After the shared checks, OIDC publication succeeded, the downloaded TestPyPI
+wheel matched the checked artifact's SHA-256, and clean native/named installations
+passed with Huey 2.6 and 3. This validates the rehearsal publishing path;
+production PyPI setup and publication remain pending.
+
 ## Deployment environments
 
 - Linux is the validated environment and the CI operating system.

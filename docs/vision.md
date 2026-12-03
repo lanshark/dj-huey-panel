@@ -19,7 +19,10 @@ The first release is the **0.1.0 beta series**, starting with package version
 `0.1.0b1` and GitHub prerelease tag `v0.1.0b1`. Beta preparation was committed and
 pushed as `6de6b19`; its 12 CI jobs and first Pages deployment passed. No GitHub
 release was listed when checked on 2026-12-02. The maintainer owns the repository and plans to make it
-public later; the visibility change is not part of Pages setup. See the
+public later; the visibility change is not part of Pages setup. The complete
+TestPyPI rehearsal for `850f40d` / `0.1.0b1` passed all 14 jobs, including
+publication, artifact identity, and four clean installation checks. Production
+PyPI setup and GitHub release publication remain pending. See the
 [release specification](releases.md) for scope, environments, and prerequisites.
 
 ## Current Vision
@@ -74,8 +77,8 @@ These are current engineering checks rather than newly agreed product targets.
    validate queue configuration, permissions, redaction, and optional history.
 3. Verify the existing repository's `pypi` environment and PyPI Trusted Publisher;
    Pages is now configured for Actions deployment with a `main`-only environment.
-   Pages has deployed successfully. Activate the TestPyPI account's Trusted
-   Publisher and run the [manual rehearsal](releases.md#testpypi-rehearsal).
+   Pages has deployed successfully, and the first
+   [TestPyPI rehearsal](releases.md#testpypi-rehearsal) passed.
 4. Follow the [beta publication checklist](releases.md#beta-publication-checklist)
    for `0.1.0b1`, including CI on the selected revision, a matching prerelease
    tag, and explicit beta installation checks after publication.

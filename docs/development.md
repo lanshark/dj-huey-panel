@@ -276,7 +276,7 @@ or manual dispatch from `main`, so updating documentation requires no package
 release. Its deployment status is independent of PyPI publication.
 
 TestPyPI rehearsals use `.github/workflows/testpypi.yml`, manual dispatch from
-`main`, and the separate `testpypi` environment. Activate the TestPyPI account's
-Trusted Publisher first; the exact fields and dispatch command are in the
+`main`, and the separate `testpypi` environment. The Trusted Publisher was verified
+by the successful `0.1.0b1` rehearsal. Its fields and dispatch command are in the
 [rehearsal guide](releases.md#testpypi-rehearsal). The workflow publishes only
 checked artifacts and verifies the downloaded wheel's hash before smoke testing.

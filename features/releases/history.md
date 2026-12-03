@@ -118,3 +118,42 @@ Verification before the TestPyPI setup commit:
 - TestPyPI account settings require login; no Trusted Publisher was changed or
   upload attempted without an authenticated account. The remaining manual step
   is documented with owner/repository/workflow/environment fields.
+
+### 2026-12-02 - Complete the TestPyPI rehearsal
+
+Prompt:
+
+> ready to continue
+
+Intent:
+
+- Resume the approved rehearsal after the maintainer's account setup. Verify
+  OIDC publishing and the downloaded artifact/installations before recording the
+  TestPyPI prerequisite as complete.
+
+Verification:
+
+- Dispatched run 47023832557 from `main` at immutable commit
+  850f40d3aa36a1a6ff60fb84e1910927dfd9fbb6.
+- All 14 jobs passed: nine runtime combinations, two real-service jobs, distribution
+  checks, TestPyPI publishing, and post-publication verification.
+- TestPyPI accepted `0.1.0b1` through the configured OIDC publisher. The downloaded
+  wheel matched the checked artifact's SHA-256, and all four native/named smoke
+  installations passed on Huey 2.6 and 3.
+- The in-app browser still showed a login form; OIDC success directly confirmed
+  the publisher configured through the maintainer's account. No browser
+  authentication or publisher-permission changes were needed.
+
+Follow-up:
+
+- Refresh current release/planning docs to record the successful rehearsal and
+  remove the completed TestPyPI activation prerequisite. Keep real PyPI setup,
+  GitHub release creation, and repository visibility changes pending.
+
+Documentation verification:
+
+- Refreshed release, contributor, compatibility, vision, and feature status with
+  the successful run and closed the TestPyPI activation question.
+- Public TestPyPI metadata confirms both wheel and source archive for `0.1.0b1`.
+- Strict MkDocs and `git diff --check` passed. Runtime/package implementation,
+  README, and version metadata are unchanged by this verification record.

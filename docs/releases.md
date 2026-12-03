@@ -3,7 +3,8 @@
 ## 0.1.0 beta
 
 The first planned release is **0.1.0 beta 1**, encoded as Python package version
-`0.1.0b1` and GitHub tag `v0.1.0b1`. It has not been published. Mark the GitHub
+`0.1.0b1` and GitHub tag `v0.1.0b1`. The beta has passed its TestPyPI rehearsal;
+production PyPI publication and a GitHub release are still pending. Mark the GitHub
 release as a prerelease. Further betas use `0.1.0b2`, `0.1.0b3`, and so on;
 the final release uses `0.1.0` after beta feedback has been addressed.
 
@@ -70,8 +71,8 @@ hosting and protection capabilities depend on the GitHub plan. See
 ## Deployment environments
 
 `github-pages` and `testpypi` are configured with branch `main` as their sole
-deployment rule and no required reviewer. The TestPyPI account's Trusted Publisher
-still needs activation by the maintainer. Production `pypi` has not been created;
+deployment rule and no required reviewer. The TestPyPI Trusted Publisher was
+verified through the successful rehearsal below. Production `pypi` has not been created;
 its settings below are recommendations, and PyPI ownership/publishing remains
 unverified.
 
@@ -101,11 +102,19 @@ separate from package publication.
 
 ## TestPyPI rehearsal
 
-The GitHub environment and `.github/workflows/testpypi.yml` are configured. The
-remaining account step requires an authenticated TestPyPI session. Sign in at
-[TestPyPI publishing settings](https://test.pypi.org/manage/account/publishing/)
-and add a pending GitHub publisher for a new project, or an existing project's
-publisher if the project already belongs to your account:
+The first rehearsal completed successfully on **2026-12-02** for `0.1.0b1` at
+commit `850f40d`. [Run 47023832557](https://github.com/lanshark/dj-huey-panel/actions/runs/47023832557)
+passed all 14 jobs: nine runtime combinations, two Redis/PostgreSQL jobs,
+distribution checks, OIDC publication, and post-publication verification. The
+downloaded wheel's SHA-256 matched the checked artifact, and native/named
+installations passed with Huey 2.6 and 3. The beta is available on
+[TestPyPI](https://test.pypi.org/project/dj-huey-panel/0.1.0b1/).
+
+The GitHub environment, workflow, and TestPyPI publisher are configured. For
+maintenance, inspect the project's publisher in
+[TestPyPI publishing settings](https://test.pypi.org/manage/account/publishing/).
+When setting up a new project, use a pending publisher; existing projects use
+their project-level publisher settings. The current publisher fields are:
 
 | Field | Value |
 | --- | --- |
@@ -116,7 +125,7 @@ publisher if the project already belongs to your account:
 | Environment | `testpypi` |
 
 TestPyPI has separate accounts and publisher records from real PyPI. Do not add
-this rehearsal publisher to real PyPI. Once the publisher is active, run
+this rehearsal publisher to real PyPI. To rehearse a new candidate version, run
 **Actions → TestPyPI rehearsal → Run workflow → main**, or:
 
 ```sh
