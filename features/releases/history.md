@@ -66,3 +66,55 @@ Verification:
   clean installed-wheel checks cover the package metadata/version change.
 - Earlier planning edits were preserved. No commit, push, package publication,
   release creation, repository visibility change, or PyPI setup was performed.
+
+### 2026-12-02 - Push the beta preparation and set up TestPyPI
+
+Prompt:
+
+> agreed - make it so, including setting up TestPyPI
+
+Approved preceding proposal:
+
+> Commit and push the current beta preparation, verify all 12 CI jobs and the
+> first Pages deployment, then add a TestPyPI rehearsal to validate publishing
+> and installation before the first real PyPI upload.
+
+Intent:
+
+- Commit/push the prepared work, verify CI and the public documentation site,
+  and configure a separate manually dispatched TestPyPI publishing rehearsal.
+- Use the dispatched `main` commit as the immutable candidate, reuse package
+  checks, publish only their artifacts through OIDC, and verify the downloaded
+  wheel hash before clean installation checks.
+- Configure the GitHub `testpypi` environment for `main`, with no production
+  publisher/release/visibility changes. Account sign-in and the TestPyPI Trusted
+  Publisher require the maintainer's authenticated TestPyPI session.
+
+Initial progress:
+
+- Committed/pushed beta preparation as 6de6b19.
+- Opened TestPyPI publishing settings; the browser requires account sign-in.
+  Completing the reviewable GitHub setup before requesting that manual step.
+
+Implementation summary:
+
+- Added a manual `testpypi.yml` workflow for immutable `main` dispatch commits.
+  It reuses all package checks, publishes only `release-dists` to TestPyPI, and
+  verifies the exact downloaded wheel before both Huey-major/integration checks.
+- Created GitHub environment `testpypi` and verified branch `main` is its sole
+  allowed deployment policy, with no required reviewer or stored publishing token.
+- Added the download/hash checker and three focused regression cases for correct
+  artifacts, modified uploads, and temporary index visibility lag. Dependency
+  resolution is disabled for the isolated TestPyPI download.
+- Added ADR 0007 and refreshed release/development/planning documentation with
+  the configured rehearsal, exact publisher settings, and remaining account step.
+
+Verification before the TestPyPI setup commit:
+
+- Beta preparation `6de6b19` passed all 12 checks in run 47020943209. Its first
+  Pages deployment, run 47020942972, succeeded.
+- Three release-tool tests passed. Full Ruff lint/format, actionlint, strict
+  MkDocs, and diff checks passed.
+- TestPyPI account settings require login; no Trusted Publisher was changed or
+  upload attempted without an authenticated account. The remaining manual step
+  is documented with owner/repository/workflow/environment fields.

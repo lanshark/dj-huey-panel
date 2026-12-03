@@ -56,9 +56,10 @@ PyPI; no `gh-pages` branch is needed.
 
 As verified on 2026-12-02, Pages is enabled with the **GitHub Actions** source
 and HTTPS enforcement. The `github-pages` environment allows only the `main`
-branch, with automatic deployment and no required reviewer. The new workflow
-must still be committed and pushed to `main`; the site becomes available after
-its first successful deployment.
+branch, with automatic deployment and no required reviewer. Beta preparation was
+pushed as `6de6b19`, and its first
+[Pages deployment](https://github.com/lanshark/dj-huey-panel/actions/runs/47020942972)
+completed successfully.
 
 To inspect or restore the publishing source, use **Settings → Pages → Build and
 deployment → Source → GitHub Actions**. Pages documentation will be public once
@@ -66,21 +67,23 @@ deployed. The current account permits Pages hosting from this private repository
 hosting and protection capabilities depend on the GitHub plan. See
 [GitHub Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
-## Recommended deployment environments
+## Deployment environments
 
-The Pages environment is configured as described above. `pypi` and `testpypi`
-have not been created; their settings below are recommendations. PyPI ownership
-and Trusted Publisher configuration have not been verified.
+`github-pages` and `testpypi` are configured with branch `main` as their sole
+deployment rule and no required reviewer. The TestPyPI account's Trusted Publisher
+still needs activation by the maintainer. Production `pypi` has not been created;
+its settings below are recommendations, and PyPI ownership/publishing remains
+unverified.
 
 | Environment | Purpose | Allowed deployments | Approval |
 | --- | --- | --- | --- |
 | `github-pages` | Public documentation | Branch `main` only | Automatic after a strict build |
 | `pypi` | Real beta and final package publication | Tags matching `v*` only | Maintainer approval when the plan supports reviewers |
-| `testpypi` (optional) | Publishing rehearsal | Selected candidate tags matching `v*` | Manual rehearsal workflow |
+| `testpypi` | Publishing rehearsal | Branch `main` only | Manual rehearsal workflow |
 
 Use **Selected branches and tags** for these restrictions: a branch rule `main`
-for Pages and a tag rule `v*` for publishers. Configure `pypi` with the maintainer
-as a required reviewer once supported; allow self-review while there is only one
+for Pages/TestPyPI and a tag rule `v*` for production PyPI. Configure `pypi` with
+the maintainer as a required reviewer once supported; allow self-review while there is only one
 release maintainer. Additional independent reviewers can be added later. Private
 repository environment and reviewer support varies by plan; see
 [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
@@ -91,11 +94,46 @@ owner `lanshark`, repository `dj-huey-panel`, workflow `python-publish.yml`, and
 environment `pypi`. A new PyPI project can use a
 [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
 
-The current package workflow publishes to real PyPI on every published GitHub
-release, including beta prereleases, after its checks pass. A GitHub prerelease
-is not a TestPyPI rehearsal. No TestPyPI workflow is configured yet. This reusable
-Django package needs no hosted application `staging` or `production` environment;
-representative application testing is separate from package publication.
+The production package workflow publishes to real PyPI on every published GitHub
+release, including beta prereleases, after its checks pass. The separate TestPyPI
+workflow runs only by manual dispatch. Representative application testing is
+separate from package publication.
+
+## TestPyPI rehearsal
+
+The GitHub environment and `.github/workflows/testpypi.yml` are configured. The
+remaining account step requires an authenticated TestPyPI session. Sign in at
+[TestPyPI publishing settings](https://test.pypi.org/manage/account/publishing/)
+and add a pending GitHub publisher for a new project, or an existing project's
+publisher if the project already belongs to your account:
+
+| Field | Value |
+| --- | --- |
+| PyPI project name | `dj-huey-panel` |
+| GitHub owner | `lanshark` |
+| Repository | `dj-huey-panel` |
+| Workflow filename | `testpypi.yml` |
+| Environment | `testpypi` |
+
+TestPyPI has separate accounts and publisher records from real PyPI. Do not add
+this rehearsal publisher to real PyPI. Once the publisher is active, run
+**Actions → TestPyPI rehearsal → Run workflow → main**, or:
+
+```sh
+gh workflow run testpypi.yml --repo lanshark/dj-huey-panel --ref main
+```
+
+The manual dispatch captures the `main` commit SHA. The workflow runs the shared
+checks for that immutable revision, publishes their exact distributions to
+TestPyPI, and downloads the same wheel version without dependencies. A SHA-256
+comparison must match the checked artifact before clean native/named smoke
+installations run on both Huey majors, resolving dependencies from normal PyPI.
+Index visibility lag is retried for a bounded period.
+
+Rehearsals create no GitHub release or production PyPI upload. TestPyPI versions
+cannot be replaced with different files: increment the beta number before
+rehearsing changed package contents under a new version. See
+[ADR 0007](adr/0007-rehearse-main-commits-on-testpypi.md).
 
 ## Beta publication checklist
 

@@ -264,13 +264,19 @@ push the intended release revision when authorized, wait for CI to pass, then
 publish its matching GitHub prerelease. The workflow rechecks the release
 revision, validates the tag against the wheel version, uploads checked files as
 `release-dists`, and publishes those same artifacts to real PyPI. Every
-`published` release event follows this flow, including beta prereleases; there
-is no TestPyPI workflow yet.
+`published` release event follows this flow, including beta prereleases. Use the
+separate manual TestPyPI workflow for a rehearsal.
 
 Documentation is deployed separately by `.github/workflows/docs.yml` from `main`
 through Pages artifacts and the `github-pages` environment. The Pages source is
-configured as **GitHub Actions**, and the environment allows only `main`; see
-[Pages setup](releases.md#repository-and-documentation). The workflow still needs
-an authorized commit/push and its first successful deployment. It runs on relevant
-pushes or manual dispatch from `main`, so updating documentation requires no package
+configured as **GitHub Actions**, and the environment allows only `main`; its
+first deployment for `6de6b19` passed. See
+[Pages setup](releases.md#repository-and-documentation). It runs on relevant pushes
+or manual dispatch from `main`, so updating documentation requires no package
 release. Its deployment status is independent of PyPI publication.
+
+TestPyPI rehearsals use `.github/workflows/testpypi.yml`, manual dispatch from
+`main`, and the separate `testpypi` environment. Activate the TestPyPI account's
+Trusted Publisher first; the exact fields and dispatch command are in the
+[rehearsal guide](releases.md#testpypi-rehearsal). The workflow publishes only
+checked artifacts and verifies the downloaded wheel's hash before smoke testing.

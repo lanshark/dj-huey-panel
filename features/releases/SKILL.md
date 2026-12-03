@@ -8,6 +8,7 @@ description: Use when changing beta versions, release specifications, PyPI publi
 Read `AGENTS.md`, `docs/ai/workflow.md`, `docs/vision.md`,
 `docs/architecture.md`, this feature's `feature.md`, and
 `docs/adr/0006-publish-betas-and-deploy-pages-independently.md`.
+For TestPyPI, also read `docs/adr/0007-rehearse-main-commits-on-testpypi.md`.
 
 ## Implementation
 
@@ -20,6 +21,10 @@ Read `AGENTS.md`, `docs/ai/workflow.md`, `docs/vision.md`,
   permissions only on the deployment job and `main` as its allowed branch.
 - Use tested release artifacts and PyPI Trusted Publishing, not stored API tokens.
 - Distinguish configured settings from recommendations and unverified PyPI setup.
+- Rehearsals use manual dispatch from `main` and its immutable commit SHA. Keep
+  the TestPyPI publishing job outside reusable workflows, with its own environment.
+- Download the TestPyPI wheel without dependencies and verify its hash against
+  the checked artifact before smoke installation with normal PyPI dependencies.
 - GitHub ownership does not imply PyPI ownership. Do not change repository
   visibility or publish packages without explicit authorization.
 

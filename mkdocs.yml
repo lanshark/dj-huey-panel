@@ -58,6 +58,7 @@ nav:
           - Huey 2 and 3 support: adr/0004-support-huey-2-and-3.md
           - Hatch packaging: adr/0005-use-hatch-for-packaging.md
           - Beta releases and Pages: adr/0006-publish-betas-and-deploy-pages-independently.md
+          - TestPyPI rehearsals: adr/0007-rehearse-main-commits-on-testpypi.md
           - ADR template: adr/template.md
 
 markdown_extensions:

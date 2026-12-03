@@ -1,0 +1,56 @@
+name: TestPyPI rehearsal
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testpypi
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/checks.yml
+    with:
+      ref: ${{ github.sha }}
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/dj-huey-panel/
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+      - name: Publish checked artifacts to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+      - run: pip install packaging
+      - name: Download and verify the published wheel
+        run: python tools/check_testpypi.py dist/*.whl --output-dir testpypi-dist
+      - name: Check the TestPyPI wheel outside the checkout
+        run: |
+          python tools/check_wheel.py testpypi-dist/*.whl --django 'Django~=5.2.0' --huey 'huey~=2.6.0'
+          python tools/check_wheel.py testpypi-dist/*.whl --django 'Django~=6.1.0' --huey 'huey>=3,<4'

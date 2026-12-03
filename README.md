@@ -299,9 +299,10 @@ that passed the installed-wheel check. Publishing remains subject to the
 repository's PyPI environment and Trusted Publisher configuration.
 
 The beta GitHub release must be marked as a prerelease; publishing it still
-uploads to real PyPI. GitHub Pages is enabled for separate documentation deployment
-from `main` to `https://lanshark.github.io/dj-huey-panel/`. The site becomes available
-after the new documentation workflow is committed, pushed, and successfully deployed.
+uploads to real PyPI. Documentation deploys separately from `main` to
+[GitHub Pages](https://lanshark.github.io/dj-huey-panel/). A manual TestPyPI
+rehearsal workflow verifies publication before the first production upload;
+see the [setup and rehearsal guide](docs/releases.md#testpypi-rehearsal).
 
 ## License and attribution
 

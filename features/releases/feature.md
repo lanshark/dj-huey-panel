@@ -23,9 +23,15 @@ Accepted
 - Configure Pages when the current private-repository plan permits; if the
   service rejects setup, record the exact blocker and the future setup steps.
 - Keep PyPI releases using the exact distributions produced by release checks.
-- Recommend environment separation: automatic `github-pages` for `main`,
-  reviewed `pypi` for release tags, and optional `testpypi` for rehearsals.
-  PyPI publisher configuration and environment protections need separate setup.
+- Separate environments: automatic `github-pages` for `main`, reviewed `pypi`
+  for release tags, and `testpypi` for manually dispatched rehearsals from `main`.
+  Production PyPI publisher configuration needs separate setup.
+- Rehearse the exact dispatched `main` commit through the shared checks workflow,
+  upload its checked artifacts only to TestPyPI with OIDC, and verify a matching
+  wheel download before clean native/named installation checks on both Huey majors.
+- TestPyPI activation requires the maintainer's account and Trusted Publisher:
+  owner `lanshark`, repository `dj-huey-panel`, workflow `testpypi.yml`, environment
+  `testpypi`. This is separate from production PyPI ownership/publishing.
 
 ## Acceptance Criteria
 
@@ -36,12 +42,16 @@ Accepted
 - Pages setup is verified through the API, or a service limitation is documented.
 - Documentation records beta publication behavior, Pages visibility/activation,
   recommended environment restrictions, and remaining release prerequisites.
+- The TestPyPI workflow is manual, restricted to `main`, and uses the dispatch
+  commit SHA throughout. Only the publishing job receives OIDC permission.
+- The TestPyPI wheel download matches the checked artifact's SHA-256 before any
+  installation; normal PyPI supplies dependencies in clean smoke environments.
 
 ## Constraints
 
 - Preserve all existing working-tree edits and runtime behavior.
-- Do not publish a package, create a GitHub release, change repository visibility,
-  commit, or push as part of this request.
+- The maintainer approved commits/pushes and TestPyPI setup/rehearsal. Do not
+  publish to production PyPI, create a GitHub release, or change visibility.
 - Documentation deployment must not depend on successful PyPI publication.
 - A GitHub prerelease flag alone does not encode a Python beta version.
 
@@ -49,4 +59,5 @@ Accepted
 
 - When should the repository become public?
 - Is the PyPI name available to the maintainer, and is its Trusted Publisher set up?
-- Should a TestPyPI rehearsal workflow be added before the first publication?
+- The authenticated TestPyPI account must confirm project ownership and the
+  publisher before the first rehearsal can upload.

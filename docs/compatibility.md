@@ -65,6 +65,11 @@ completed successfully with all 12 jobs passing:
 These results validate that revision. Later release candidates must pass their
 own CI run and representative application validation before publication.
 
+Beta preparation commit `6de6b19` subsequently passed all 12 jobs in
+[run 47020943209](https://github.com/lanshark/dj-huey-panel/actions/runs/47020943209).
+Its separate Pages deployment also succeeded. This confirms the beta metadata
+and initial documentation workflow on GitHub before TestPyPI account activation.
+
 ## Deployment environments
 
 - Linux is the validated environment and the CI operating system.
