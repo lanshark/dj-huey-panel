@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest an improvement to Django Huey Panel.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Explain the use case and how it fits queue inspection or optional history.
+        New task-management or consumer-health capabilities need an explicit scope decision.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature area
+      options:
+        - "Queue/task inspection"
+        - "History, attempts, health indicators, or cleanup"
+        - "Admin navigation, filtering, or display"
+        - "Permissions or payload redaction"
+        - "Native or named Huey integration"
+        - "Example application"
+        - "Packaging, compatibility, or contributor tooling"
+        - "Documentation"
+        - "New product scope"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+      description: Who needs this and what workflow is currently difficult?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the user-visible outcome, configuration, and an example with synthetic tasks.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and compatibility
+      description: Include existing workarounds and any implications for integrations, permissions, or task/result preservation.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Include relevant runtime versions or links without private application data.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before submitting
+      options:
+        - label: "I searched existing issues and reviewed the documented features and limits."
+          required: true
+        - label: "I can help with implementation, documentation, or testing."

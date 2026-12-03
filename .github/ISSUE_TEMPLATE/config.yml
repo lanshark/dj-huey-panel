@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://lanshark.github.io/dj-huey-panel/
+    about: Installation, configuration, history, compatibility, and troubleshooting.
+  - name: Discussions
+    url: https://github.com/lanshark/dj-huey-panel/discussions
+    about: Ask usage questions, discuss ideas, and share feedback.
+  - name: Security reports
+    url: https://github.com/lanshark/dj-huey-panel/security/policy
+    about: Follow the private reporting instructions instead of opening a public issue.

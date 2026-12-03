@@ -1,0 +1,24 @@
+# Match AGENTS.md: two-space YAML. The 120-character limit applies to Python.
+extends: default
+ignore: |
+  .git/
+  .venv/
+  build/
+  dist/
+  site/
+  .copier-answers.agents.yml
+rules:
+  document-start: disable
+  line-length: disable
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false
+  quoted-strings:
+    quote-type: double
+    required: false
+    check-keys: true
+    allow-quoted-quotes: true
+  indentation:
+    spaces: 2
+    indent-sequences: true
+    check-multi-line-strings: false

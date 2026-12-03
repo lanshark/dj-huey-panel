@@ -1,0 +1,92 @@
+name: Bug report
+description: Report a reproducible problem with Django Huey Panel.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include a minimal reproduction with synthetic tasks and sanitized settings/logs.
+        Report vulnerabilities privately using SECURITY.md. Remove credentials,
+        broker passwords, customer data, and production task payloads.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - "Queue/task inspection"
+        - "Execution history or retries"
+        - "Recording health or cleanup"
+        - "Admin access, permissions, or redaction"
+        - "Templates or static files"
+        - "Installation or packaging"
+        - "Example application / Docker Compose"
+        - "CI or contributor tooling"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Expected and actual behavior
+      description: Describe the problem and the behavior you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Configure a native or named Huey queue and enable the panel.
+        2. Enqueue a synthetic task and start the appropriate consumer.
+        3. Open the relevant Admin panel page.
+        4. Describe the unexpected result.
+    validations:
+      required: true
+  - type: input
+    id: panel-version
+    attributes:
+      label: Django Huey Panel version or commit
+      placeholder: "0.1.0b1 or a commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: integration
+    attributes:
+      label: Huey integration
+      options:
+        - "Native huey.contrib.djhuey"
+        - "Named django_huey queues"
+        - "Both installed"
+        - "Not applicable / unsure"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and configuration
+      description: Include the versions and settings needed to reproduce the issue, with secrets removed.
+      placeholder: |
+        OS:
+        Python / Django / Huey versions:
+        django-huey version (if used):
+        Queue storage (Redis / SQLite / Memory / other):
+        History enabled and Django database backend:
+        Relevant DJ_HUEY_PANEL_SETTINGS and sanitized queue configuration:
+        Consumer command / worker type:
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or screenshots
+      description: Include relevant tracebacks and recording-health messages, without task payload secrets.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before submitting
+      options:
+        - label: "I searched existing issues and checked the troubleshooting documentation."
+          required: true
+        - label: "I removed credentials and private task/application data from this report."
+          required: true

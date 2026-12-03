@@ -104,3 +104,26 @@ Implementation and verification:
 - Native/named clean-wheel checks passed on Huey 2.6 and 3 with tag `v0.1.0b1`;
   final tag `v0.1.0` was rejected. See the release feature history for Pages
   configuration and remaining publication work.
+
+### 2026-12-02 - Include contributor assets in source archives
+
+Prompt:
+
+> Edit the added CONTRIBUTING.md, SECURITY.md, issue templates, dependency/editor/
+> pre-commit/YAML configuration and related files to reflect this repository;
+> do not yet commit them.
+
+Intent:
+
+- Include the new root contributor/security documents and local tooling configs
+  in Hatch's explicit source selection. GitHub assets are already selected by
+  the `.github` directory. Keep wheel contents and runtime metadata unchanged.
+- The full request, script follow-up, and verification are recorded in the
+  contributor-workflow feature history.
+
+Verification:
+
+- Hatch built wheel/source artifacts. Source inspection confirmed the contributor
+  documents, local config, issue templates, helper, and regression tests are present.
+- Wheel contents and metadata remain byte-identical to the TestPyPI-verified beta;
+  only the source archive's development assets changed. No commit or push performed.

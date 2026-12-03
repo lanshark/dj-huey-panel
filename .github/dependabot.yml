@@ -1,0 +1,18 @@
+version: 2
+# The nightly maintenance workflow owns pre-commit hooks and Action tags.
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels: ["dependencies", "python"]
+    reviewers: ["lanshark"]
+
+  - package-ecosystem: "docker"
+    directory: "/example_project"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    reviewers: ["lanshark"]
