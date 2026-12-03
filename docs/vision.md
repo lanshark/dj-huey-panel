@@ -2,9 +2,25 @@
 
 ## Status
 
-Draft, bootstrapped from the README, user documentation, implementation, and tests
-on 2026-12-01. This describes the existing product; future goals and acceptance
-targets remain for the maintainer to decide.
+Draft product plan, bootstrapped on 2026-12-01 and refreshed on 2026-12-02.
+Current behavior and accepted scope decisions are recorded below; future goals
+and acceptance targets remain for the maintainer to decide.
+
+## Current Delivery Status
+
+As of 2026-12-02, the active origin is the private
+[lanshark/dj-huey-panel repository](https://github.com/lanshark/dj-huey-panel),
+with default branch `main`. The Huey conversion, optional history, Huey 2.6/3
+support, agent workflow, and Hatch packaging are committed and pushed through
+`ab8c00d`. All 12 CI jobs passed for that revision; see the
+[validation record](compatibility.md#remote-ci-validation-on-2026-12-02).
+
+The first release is the **0.1.0 beta series**, starting with package version
+`0.1.0b1` and GitHub prerelease tag `v0.1.0b1`. These beta changes are being
+prepared after the validated revision above. No GitHub release was listed when
+checked on 2026-12-02. The maintainer owns the repository and plans to make it
+public later; the visibility change is not part of Pages setup. See the
+[release specification](releases.md) for scope, environments, and prerequisites.
 
 ## Current Vision
 
@@ -51,13 +67,23 @@ The existing tests assert read-only queue/result inspection, queue isolation,
 optional history, permission enforcement, redaction, and package installability.
 These are current engineering checks rather than newly agreed product targets.
 
-Questions for the maintainer:
+## Next Release Work
 
-- Which additional functionality should be delivered before the first push/release?
-- Which production deployment environments should receive explicit validation?
-- What user-facing outcomes and performance targets define a successful release?
+1. Decide whether any additional functionality is required for the first release.
+2. Select a representative production Django application and deployment target;
+   validate queue configuration, permissions, redaction, and optional history.
+3. Verify the existing repository's `pypi` environment and PyPI Trusted Publisher;
+   Pages is now configured for Actions deployment with a `main`-only environment.
+   Deploy the new documentation workflow after an authorized commit and push.
+4. Follow the [beta publication checklist](releases.md#beta-publication-checklist)
+   for `0.1.0b1`, including CI on the selected revision, a matching prerelease
+   tag, and explicit beta installation checks after publication.
 
 ## Open Product Questions
 
-- What should the recreated origin repository's visibility and release policy be?
+- Which additional features, user-facing outcomes, and performance targets define
+  the first release?
+- Which production deployment environments should receive explicit validation?
+- When should the repository become public? Eventual public visibility and an
+  initial beta release are confirmed.
 - Should future process health or task-management capabilities become product scope?

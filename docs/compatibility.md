@@ -43,12 +43,27 @@ service cases skipped, in these local environments:
 | 3.14.7 | 6.1.3 | 2.6.0 |
 
 All eight real Redis 7/PostgreSQL 16 integration cases passed separately on the
-baseline. These are local results; the remote GitHub Actions runs await a push.
-The suite covers named queues and a native-integration process check; installed
+baseline. These are local results from 2026-12-01; subsequent remote CI validation
+is recorded below. The suite covers named queues and a native-integration process check; installed
 wheel checks exercise both integrations outside the source checkout.
 Those clean-wheel checks passed with both Django 5.2.19 and 6.1.3 on Python 3.12,
 using Huey 2.6.0. The built metadata, supported classifiers, source assets, wheel
 boundaries, and license notices were also checked.
+
+## Remote CI validation on 2026-12-02
+
+Commit [`ab8c00d`](https://github.com/lanshark/dj-huey-panel/commit/ab8c00df515fcb32022f52074a1df05077148ad8)
+is pushed to `main` in the active origin repository.
+[GitHub Actions run 47012780500](https://github.com/lanshark/dj-huey-panel/actions/runs/47012780500)
+completed successfully with all 12 jobs passing:
+
+- Nine Python/Django/Huey matrix jobs, including the minimum Huey 3.0.0 job.
+- Two Redis 7/PostgreSQL 16 service jobs, one for each supported Huey major.
+- The distribution job, including strict documentation building, Hatch builds,
+  and clean native/named wheel installations on both Huey majors.
+
+These results validate that revision. Later release candidates must pass their
+own CI run and representative application validation before publication.
 
 ## Deployment environments
 

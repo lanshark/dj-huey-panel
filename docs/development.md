@@ -163,7 +163,7 @@ cleanup, Admin pages, templates, and collected static files.
 When testing Huey 3, the smoke script also checks timeout/rate-limit
 history, display redaction, and preserved application errors in each integration.
 An optional `--django 'Django~=5.2.0'` argument constrains the installed Django
-version. `--release-tag v0.1.0` also validates the artifact's version against a tag.
+version. `--release-tag v0.1.0b1` also validates the beta artifact's version against a tag.
 Use `--huey 'huey~=2.6.0'` or `--huey 'huey>=3,<4'` to select a Huey series.
 CI runs both selections against the same built wheel, with normal pip dependency
 resolution in native and named integration environments.
@@ -232,27 +232,45 @@ MIT notice are in root `THIRD_PARTY_NOTICES.md`.
 
 ## Release setup and procedure
 
-Before publishing, configure the target GitHub repository, its `pypi` environment,
-and PyPI Trusted Publishing for that repository and
-`.github/workflows/python-publish.yml`. The Trusted Publisher workflow filename
-is `python-publish.yml`, with environment name `pypi`. The workflow uses OIDC
-rather than an API token. Configure GitHub Pages to serve the documentation
-deployed to the `gh-pages` branch if documentation hosting is desired.
+As checked on 2026-12-02, `main` is pushed through `ab8c00d`, all 12 CI jobs for
+that revision passed, and no GitHub release is listed. See the
+[validation record](compatibility.md#remote-ci-validation-on-2026-12-02) and
+[remaining release work](vision.md#next-release-work). PyPI publisher configuration
+and representative production application validation have not yet been verified.
 
-For a release:
+The first release is **0.1.0 beta 1**, with package version `0.1.0b1`, tag
+`v0.1.0b1`, and the GitHub prerelease flag enabled. The
+[release specification and checklist](releases.md) records beta scope,
+installation examples, recommended deployment environments, and publication steps.
 
-1. Set the intended version in `pyproject.toml` and run the local checks above.
-2. Install the wheel in a representative Django application and verify its queue
-   configuration, permissions, redaction, and any enabled history tracking.
-3. Commit and push the release revision once the repository is ready, and wait
-   for GitHub Actions to pass.
-4. Publish a GitHub release with a matching tag, for example `v0.1.0` for package
-   version `0.1.0`. Publishing the release triggers the workflow.
+Before publishing, verify the existing `lanshark/dj-huey-panel` repository's `pypi`
+environment and PyPI Trusted Publishing for that repository. The Trusted Publisher
+workflow filename is `python-publish.yml`, with environment name `pypi` and owner
+`lanshark`. Confirm PyPI name access separately from GitHub ownership. The workflow
+uses OIDC rather than an API token.
 
-The workflow rechecks the release revision, validates the tag against the wheel
-version, uploads the checked distributions as `release-dists`, and publishes
-those artifacts to PyPI. It then deploys documentation. Every `published` release
-event follows this flow, including releases marked as prereleases; the workflow
-does not target TestPyPI. If documentation deployment fails after package
-publication, the package may already be available on PyPI. Inspect the workflow
-jobs separately when diagnosing a failed release.
+Build the beta using `python -m hatch build`, then check it explicitly:
+
+```sh
+python tools/check_wheel.py dist/dj_huey_panel-0.1.0b1-py3-none-any.whl \
+  --release-tag v0.1.0b1 --django 'Django~=5.2.0' --huey 'huey~=2.6.0'
+python tools/check_wheel.py dist/dj_huey_panel-0.1.0b1-py3-none-any.whl \
+  --release-tag v0.1.0b1 --django 'Django~=6.1.0' --huey 'huey>=3,<4'
+```
+
+Install the wheel in a representative Django application and verify queue
+configuration, permissions, redaction, and enabled history tracking. Commit and
+push the intended release revision when authorized, wait for CI to pass, then
+publish its matching GitHub prerelease. The workflow rechecks the release
+revision, validates the tag against the wheel version, uploads checked files as
+`release-dists`, and publishes those same artifacts to real PyPI. Every
+`published` release event follows this flow, including beta prereleases; there
+is no TestPyPI workflow yet.
+
+Documentation is deployed separately by `.github/workflows/docs.yml` from `main`
+through Pages artifacts and the `github-pages` environment. The Pages source is
+configured as **GitHub Actions**, and the environment allows only `main`; see
+[Pages setup](releases.md#repository-and-documentation). The workflow still needs
+an authorized commit/push and its first successful deployment. It runs on relevant
+pushes or manual dispatch from `main`, so updating documentation requires no package
+release. Its deployment status is independent of PyPI publication.

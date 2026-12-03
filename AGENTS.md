@@ -24,8 +24,8 @@ those layer on top of this file.
 - Ask when product intent is unclear, a change materially expands the requested
   scope, or an action is destructive. Do not stage, commit, push, publish, or
   alter GitHub repositories unless the user requests it.
-- Preserve existing working-tree changes. Remote repository recreation is pending;
-  keep work local until the user explicitly authorizes a push.
+- Preserve existing working-tree changes. Keep commits and remote changes within
+  the scope of the user's explicit authorization.
 
 ## Environment and Style
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dj-huey-panel"
-version = "0.1.0"
+version = "0.1.0b1"
 description = "A Django Admin panel for browsing and inspecting Huey task queues and execution history"
 readme = "README.md"
 license = "MIT"
@@ -12,6 +12,7 @@ license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Yasser Toruno" }, { name = "Scott Sharkey" }]
 requires-python = ">=3.12"
 classifiers = [
+  "Development Status :: 4 - Beta",
   "Framework :: Django",
   "Framework :: Django :: 5.2",
   "Framework :: Django :: 6.0",
@@ -25,6 +26,13 @@ classifiers = [
 ]
 keywords = ["django", "huey", "admin", "panel", "tasks", "django-huey"]
 dependencies = ["Django>=5.2", "huey>=2.6,<4"]
+
+[project.urls]
+Homepage = "https://github.com/lanshark/dj-huey-panel"
+Documentation = "https://lanshark.github.io/dj-huey-panel/"
+Repository = "https://github.com/lanshark/dj-huey-panel"
+Issues = "https://github.com/lanshark/dj-huey-panel/issues"
+Changelog = "https://lanshark.github.io/dj-huey-panel/releases/"
 
 [project.entry-points."dj_control_room.panels"]
 dj_huey_panel = "dj_huey_panel.panel:HueyPanel"

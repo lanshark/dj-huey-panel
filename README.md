@@ -1,5 +1,8 @@
 # Django Huey Panel
 
+**Release status:** preparing **0.1.0 beta 1** (`0.1.0b1`, tag `v0.1.0b1`).
+The beta has not been published. See [release notes and setup](docs/releases.md).
+
 Inspect Huey task queues from Django Admin, with optional Django Control Room discovery.
 Supports named queues from `django-huey` and the single queue provided by
 `huey.contrib.djhuey`. Python 3.12+, Django 5.2+, Huey 2.6 or 3.x, and django-huey 1.3.
@@ -294,6 +297,11 @@ release rechecks its exact commit, verifies that its tag matches the wheel
 version (an optional `v` prefix is accepted), and publishes the same distributions
 that passed the installed-wheel check. Publishing remains subject to the
 repository's PyPI environment and Trusted Publisher configuration.
+
+The beta GitHub release must be marked as a prerelease; publishing it still
+uploads to real PyPI. GitHub Pages is enabled for separate documentation deployment
+from `main` to `https://lanshark.github.io/dj-huey-panel/`. The site becomes available
+after the new documentation workflow is committed, pushed, and successfully deployed.
 
 ## License and attribution
 

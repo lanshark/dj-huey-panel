@@ -140,3 +140,45 @@ Verification:
 
 - `mkdocs build --strict` and `git diff --check` passed.
 - Documentation-only change; no application behavior changed.
+
+### 2026-12-02 - Refresh planning after the approved push
+
+Prompt:
+
+> refresh the planning documents
+
+Intent:
+
+- Replace stale repository-recreation and first-push blockers with verified
+  repository, CI, and release status.
+- Retain accepted scope and historical records. Keep unselected production and
+  release decisions open without expanding application behavior.
+
+Evidence gathered before editing:
+
+- Clean `main` at ab8c00df515fcb32022f52074a1df05077148ad8, pushed to origin.
+- GitHub reports `lanshark/dj-huey-panel` is private, with default branch `main`.
+- GitHub Actions run 47012780500 passed all 12 jobs for that commit.
+- GitHub release listing is empty; publication configuration has not been verified.
+
+Implementation summary:
+
+- Refreshed vision, architecture, compatibility, and release instructions with
+  the verified origin, pushed revision, successful CI run, and unreleased status.
+- Updated the architecture's repository layout for compatibility and packaging
+  feature documents. Removed obsolete repository-recreation/first-push blockers
+  from current planning and root agent guidance.
+- Listed remaining release scope, representative application/deployment
+  validation, publication setup verification, version, and release-policy work.
+  Repository visibility remains a maintainer decision; its observed state is
+  private. No product scope or runtime policy was changed.
+- Updated workflow feature requirements and retained earlier historical entries.
+
+Verification:
+
+- GitHub CLI confirmed private origin/default branch, the successful 12-job run
+  for ab8c00d, and an empty GitHub release list.
+- `mkdocs build --strict` and `git diff --check` passed. Reviewed current
+  documents for stale pending-push/recreation claims and checked linked anchors.
+- Documentation-only change; runtime tests were not repeated. No staging,
+  commit, push, publication, or repository settings changes were performed.

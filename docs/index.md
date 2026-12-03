@@ -1,5 +1,7 @@
 # Django Huey Panel
 
+Preparing **0.1.0 beta 1** (`0.1.0b1`). See the [release plan and beta notes](releases.md).
+
 A Django Admin panel for named queues from `django-huey` or the single queue
 provided by `huey.contrib.djhuey`. Inspect pending and scheduled tasks without
 consuming them. Optional database history records task states and execution

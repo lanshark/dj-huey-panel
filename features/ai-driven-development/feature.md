@@ -34,6 +34,9 @@ Accepted
   cycle and generic YAML indentation rule.
 - Existing user documentation and application behavior remain intact. Vision and
   architecture are bootstrapped as drafts from observed behavior.
+- Keep current planning documents aligned with verified repository, CI, and
+  release milestones. Separate completed work from unresolved release decisions,
+  and preserve dated historical records.
 
 ## Acceptance Criteria
 
@@ -48,6 +51,8 @@ Accepted
 - The strict MkDocs build includes the contributor-facing workflow pages.
 - Workflow assets and attribution are retained in the source distribution, while
   wheels remain restricted to the app and distribution metadata.
+- Planning documents link dated CI evidence and identify remaining release work
+  without describing completed pushes as pending.
 
 ## Constraints
 

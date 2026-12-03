@@ -1,6 +1,9 @@
 site_name: Django Huey Panel
 site_description: A Django Admin panel for inspecting Huey queues and recording optional execution history
 site_author: Scott Sharkey
+site_url: https://lanshark.github.io/dj-huey-panel/
+repo_url: https://github.com/lanshark/dj-huey-panel
+repo_name: lanshark/dj-huey-panel
 
 theme:
   name: material
@@ -40,6 +43,7 @@ nav:
       - Configuration: configuration.md
       - Compatibility: compatibility.md
   - Troubleshooting: troubleshooting.md
+  - Releases: releases.md
   - Development:
       - Contributor guide: development.md
       - Architecture (draft): architecture.md
@@ -53,6 +57,7 @@ nav:
           - Original runtime policy (superseded): adr/0003-support-maintained-runtime-combinations.md
           - Huey 2 and 3 support: adr/0004-support-huey-2-and-3.md
           - Hatch packaging: adr/0005-use-hatch-for-packaging.md
+          - Beta releases and Pages: adr/0006-publish-betas-and-deploy-pages-independently.md
           - ADR template: adr/template.md
 
 markdown_extensions:

@@ -2,8 +2,11 @@
 
 ## Status
 
-Draft, bootstrapped from the implementation and tests on 2026-12-01. Statements
-below describe observed behavior; open design questions are listed separately.
+Draft overview, bootstrapped from the implementation and tests on 2026-12-01 and
+refreshed on 2026-12-02. Statements below describe observed behavior and accepted
+ADRs; open design questions are listed separately. The implementation through
+`ab8c00d` is pushed to `origin/main` and passed all 12 CI jobs; see the
+[validation record](compatibility.md#remote-ci-validation-on-2026-12-02).
 
 ## Architecture Principles
 
@@ -100,12 +103,15 @@ tools/                 Distribution validation and installed-wheel smoke checks
 .github/workflows/     Shared checks, push/PR entry point, and release publication
 docs/                  User and contributor documentation
   ai/                  Managed workflow, Python guide, and bootstrap skill
-  adr/                 Project-wide ADR template and future decisions
+  adr/                 Accepted project-wide decisions and ADR template
   architecture.md      This draft
   vision.md            Draft of current scope and open product questions
 features/              Feature requirements, skills, histories, and scoped ADRs
   _template/           Scaffold copied by scripts/new-feature.sh
   ai-driven-development/  Workflow adoption feature and ADR 0001
+  compatibility/       Runtime policy and Huey 3 history requirements
+  packaging/           Hatch build and distribution requirements
+  releases/            Beta release and Pages deployment requirements
 .agents/skills/        Codex skill symlinks to canonical documents
 .claude/skills/        Claude Code skill symlinks to canonical documents
 scripts/               Feature scaffolding and agent-document wiring helpers
@@ -137,9 +143,14 @@ Record modifying prompts and verification in the relevant feature history.
   metadata, dependency extras, and explicit wheel/source file selection. Build
   with `python -m hatch build`; see [ADR 0005](adr/0005-use-hatch-for-packaging.md).
 - Pushes, PRs, and releases share the checks workflow. Release publication
-  validates the exact revision/tag and publishes the tested distributions, then
-  deploys docs. Repository/PyPI configuration remains an external prerequisite.
-- No push or repository recreation is part of workflow adoption.
+  validates the exact revision/tag and publishes the tested distributions through
+  `pypi`. A separate Pages workflow deploys strict MkDocs artifacts from `main`
+  through `github-pages`; it is independent of package publication.
+- The active origin is the maintainer-owned `lanshark/dj-huey-panel`, currently
+  private with default branch `main` and eventual public visibility planned.
+  The first beta uses `0.1.0b1` / `v0.1.0b1`; see
+  [ADR 0006](adr/0006-publish-betas-and-deploy-pages-independently.md) and the
+  [release specification](releases.md) for setup status and remaining work.
 
 ## Accepted Scope Decisions
 

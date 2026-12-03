@@ -81,3 +81,26 @@ Verification:
 - Use clean-wheel smoke checks for both integrations and both Huey majors when
   changing packaging. Rebuild from an extracted source archive outside the Git
   checkout to catch missing files and validate the declared minimum backend.
+
+### 2026-12-02 - Package the first beta
+
+Prompt:
+
+> Update the release documentation - for now this is a 0.1.0 beta release -
+> update the specs accordingly.
+
+Intent:
+
+- Set package version `0.1.0b1`, add the beta classifier and project links, and
+  preserve the build/backend/runtime constraints. The full prompt and release
+  decisions are recorded in `features/releases/history.md` and ADR 0006.
+
+Implementation and verification:
+
+- Set `0.1.0b1`, the Beta classifier, and five project URLs in pyproject.toml.
+  Updated release-facing README content while preserving dependencies/assets.
+- Built wheel/source archives and inspected beta/tag metadata, project URLs,
+  runtime files, licenses, source assets, and wheel boundaries.
+- Native/named clean-wheel checks passed on Huey 2.6 and 3 with tag `v0.1.0b1`;
+  final tag `v0.1.0` was rejected. See the release feature history for Pages
+  configuration and remaining publication work.

@@ -1,5 +1,10 @@
 # Installation
 
+The first planned release is **0.1.0 beta 1** (`0.1.0b1`). It has not been
+published yet. The instructions below work from a source checkout; once the
+beta is on PyPI, use the [explicit beta installation commands](releases.md#010-beta)
+for an existing application.
+
 ## Requirements
 
 The package requires Python 3.12+, Django 5.2+, and Huey `>=2.6,<4`. Named queues
