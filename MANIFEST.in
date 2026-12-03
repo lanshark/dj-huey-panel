@@ -1,8 +1,11 @@
 include README.md LICENSE
 include pytest.ini requirements.txt mkdocs.yml Makefile
+include AGENTS.md CLAUDE.md .copier-answers.agents.yml
 recursive-include dj_huey_panel/templates *
 recursive-include dj_huey_panel/static *
 recursive-include tests *.py
 recursive-include example_project *.py *.html Dockerfile
 recursive-include docs *.md
 recursive-include tools *.py
+recursive-include features *.md
+recursive-include scripts *.sh

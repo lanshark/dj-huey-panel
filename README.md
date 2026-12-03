@@ -290,3 +290,9 @@ repository's PyPI environment and Trusted Publisher configuration.
 This project is derived from work by Yasser Toruno and adapted for Huey by
 Scott Sharkey, LANshark Consulting Group, LLC. It is distributed under the
 [MIT License](LICENSE), with both the original and adaptation copyright notices retained.
+
+The AI development workflow is adapted from
+[agent-copier-template](https://github.com/lanshark/agent-copier-template).
+See [third-party notices](THIRD_PARTY_NOTICES.md) for its MIT license and
+`docs/development.md` for the workflow and update procedure. Python style uses
+this project's existing 120-character Ruff line length.

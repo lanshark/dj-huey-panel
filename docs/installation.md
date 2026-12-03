@@ -1,32 +1,214 @@
 # Installation
 
-For named queues, install from the repository with
-`python -m pip install -e '.[django-huey]'`. Use
-`python -m pip install -e '.[django-huey,redis]'` for Redis storage.
+## Requirements
 
-Add `django_huey` and `dj_huey_panel` to `INSTALLED_APPS` alongside the normal
-Django Admin dependencies. Keep your existing `DJANGO_HUEY` queue configuration.
+The package requires Python 3.9+, Django 4.2+, and Huey `>=2.5,<3`. Named queues
+also require `django-huey>=1.3,<2`; the optional `redis` extra installs `redis>=4`.
+Choose a Python version supported by your Django version. The
+[CI combinations](development.md#checks) cover selected versions rather than
+every possible combination.
+
+These instructions assume an existing Django project with Django Admin, auth,
+contenttypes, sessions, messages, and staticfiles configured. Keep its normal
+Admin middleware, template context processors, and `APP_DIRS=True` (or an
+equivalent app template loader).
+
+Run installation commands from this repository checkout, with the project's
+virtual environment active. Use one of the integrations below. Existing queue
+configurations can be retained; the panel resolves their Huey instances rather
+than creating separate queues. Django Control Room and Django Debug Toolbar
+are not dependencies.
+
+## Named queues with django-huey
+
+```sh
+python -m pip install -e '.[django-huey]'
+```
+
+Add these entries to your existing `INSTALLED_APPS`, with the integration before
+the panel and your task applications included:
 
 ```python
+INSTALLED_APPS += ["django_huey", "dj_huey_panel"]
+```
+
+For a setup without a separate broker service, configure two SQLite queues in
+`settings.py`. These examples use the `BASE_DIR` from Django's generated settings:
+
+```python
+DJANGO_HUEY = {
+    "default": "default",
+    "queues": {
+        "default": {
+            "huey_class": "huey.SqliteHuey",
+            "name": "myapp_default",
+            "connection": {"filename": str(BASE_DIR / "default.huey.db")},
+            "immediate": False,
+            "consumer": {"workers": 2, "worker_type": "thread"},
+        },
+        "emails": {
+            "huey_class": "huey.SqliteHuey",
+            "name": "myapp_emails",
+            "connection": {"filename": str(BASE_DIR / "emails.huey.db")},
+            "immediate": False,
+        },
+    },
+}
+```
+
+Use `django_huey` decorators in an installed application's `tasks.py`:
+
+```python
+from django_huey import task
+
+
+@task(queue="emails")
+def greeting(name):
+    return f"Hello, {name}"
+```
+
+Run these in separate terminals using your project's `manage.py`:
+
+```sh
+python manage.py djangohuey --queue default
+python manage.py djangohuey --queue emails
+```
+
+The aliases `default` and `emails` appear in the panel. Storage names such as
+`myapp_emails` are separate identifiers. Web and consumer processes must use the
+same settings and storage, including the same SQLite files or Redis namespace.
+
+## Native Huey Django integration
+
+Use the base installation for `huey.contrib.djhuey`:
+
+```sh
+python -m pip install -e .
+```
+
+```python
+INSTALLED_APPS += ["huey.contrib.djhuey", "dj_huey_panel"]
+
+HUEY = {
+    "huey_class": "huey.SqliteHuey",
+    "name": "myapp",
+    "connection": {"filename": str(BASE_DIR / "myapp.huey.db")},
+    "immediate": False,
+    "consumer": {"workers": 2, "worker_type": "thread"},
+}
+```
+
+In an installed application's `tasks.py`:
+
+```python
+from huey.contrib.djhuey import task
+
+
+@task()
+def greeting(name):
+    return f"Hello, {name}"
+```
+
+Start the consumer with:
+
+```sh
+python manage.py run_huey
+```
+
+The panel alias is always `default`, independent of `HUEY["name"]`. Native
+integration does not require `django-huey`. When both integrations are in
+`INSTALLED_APPS`, the panel selects `django_huey`.
+
+## Redis storage
+
+Install `python -m pip install -e '.[django-huey,redis]'` for named queues or
+`python -m pip install -e '.[redis]'` for native integration. In the relevant
+queue dictionary, replace `huey_class` with `"huey.RedisHuey"` and `connection`
+with `{"url": "redis://localhost:6379/0"}`. Run Redis separately and use distinct
+storage names for queues sharing that Redis database.
+
+`immediate=False` keeps tasks queued even with Django `DEBUG=True`. In immediate
+mode, tasks execute in the calling process and may never appear in a live queue
+snapshot. MemoryHuey storage is process-local; use shared storage when a web
+process and separate consumers need to inspect the same queues.
+
+## Mount the panel
+
+Include the panel URLs before Django Admin's catch-all:
+
+```python
+from django.contrib import admin
+from django.urls import include, path
+
 urlpatterns = [
     path("admin/dj-huey-panel/", include("dj_huey_panel.urls")),
     path("admin/", admin.site.urls),
 ]
 ```
 
-Active staff users can open the panel from Django Admin. Run a consumer for each
-queue with `python manage.py djangohuey --queue QUEUE_ALIAS`.
+```sh
+python manage.py check
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
 
-For native Huey integration, install `huey.contrib.djhuey` instead of
-`django_huey`, configure `HUEY`, and use `run_huey`. The panel alias is `default`.
-Use the base package (`python -m pip install -e .`) for this integration, adding
-the `redis` extra if needed. `django-huey` is an optional dependency.
+Log into `/admin/`, then open **DJ Huey Panel**, or visit
+`/admin/dj-huey-panel/` directly. Active staff users have access by default.
+For deployments serving static files separately, include the bundled assets in
+your normal `python manage.py collectstatic` and static-file serving process.
 
-For history, also install `dj_huey_panel.history`, set `TRACK_TASKS=True` in
-`DJ_HUEY_PANEL_SETTINGS`, and run `python manage.py migrate`. Restart web and
-consumer processes. Inspecting queues alone needs no history tables.
+## Enable optional execution history
+
+Add the bundled history app after the panel; there is no separate history package
+to install:
+
+```python
+INSTALLED_APPS += ["dj_huey_panel.history"]
+
+DJ_HUEY_PANEL_SETTINGS = {
+    "TRACK_TASKS": True,
+    "HISTORY_STORE_PAYLOADS": False,
+}
+```
+
+Run `python manage.py migrate`, then restart web and consumer processes so they
+register the tracker. Select **History** as the Tasks source to see new records.
+Tracking starts at enablement and cannot reconstruct previous executions.
+Status, timestamps, attempts, and error summaries are recorded; arguments,
+return values, and tracebacks require `HISTORY_STORE_PAYLOADS=True`.
+
+Queue inspection needs no history tables. Django Admin still uses its normal
+authentication and session database. Run migrations after package upgrades to
+install new history indexes or permission changes.
 
 The default access policy allows active staff users. Set `VIEW_PERMISSION` to
 `dj_huey_panel.view_panel` in `DJ_HUEY_PANEL_SETTINGS` to require the panel's
 permission as well. Run migrations and grant that permission to users or groups.
 See [Configuration](configuration.md) for access and payload redaction controls.
+
+## Verify the setup
+
+With your consumer running, open `python manage.py shell` and enqueue the task
+defined above, replacing `myapp` with your installed application's module name:
+
+```python
+from myapp.tasks import greeting
+
+result = greeting("world")
+print(result.id)
+```
+
+Select `emails` for the named-queue example or `default` for the native example.
+A fast task may leave the live queue before the page loads. If tracking is
+enabled, select **History** and search by the printed ID. The detail page should
+show `SUCCESS`; the Result field remains empty with the default history payload
+setting. Without history, a retained Huey result can still be inspected by the
+[direct detail URL](features.md#live-inspection-and-task-lookup).
+
+## Optional Django Control Room discovery
+
+The distribution registers the `dj_control_room.panels` entry point
+`dj_huey_panel = dj_huey_panel.panel:HueyPanel`. The normal Admin integration
+works without Django Control Room. If you use Control Room, configure that
+package separately and retain the panel URL include above.

@@ -1,8 +1,17 @@
 # Development
 
+## Environment and checks
+
+From the repository root, create and activate a virtual environment using a
+Python version compatible with your Django version:
+
 ```sh
+python -m venv .venv
+. .venv/bin/activate
 python -m pip install -e '.[dev,redis]'
 python -m pytest
+ruff check dj_huey_panel tests example_project tools
+ruff format --check dj_huey_panel tests example_project tools
 python example_project/manage.py check
 python example_project/manage.py makemigrations --check --dry-run
 python -m build
@@ -10,19 +19,71 @@ python tools/check_wheel.py dist/*.whl
 mkdocs build --strict
 ```
 
-The example defaults to SQLite for Django and Huey. From `example_project/`, run
-`migrate`, `createsuperuser`, and `runserver`, then start two separate consumers:
-`python manage.py djangohuey --queue default` and
-`python manage.py djangohuey --queue emails`.
+On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell. Build into
+an empty output directory, or pass an explicit wheel filename to the wheel check
+if `dist/` contains several versions.
 
-The staff-only launcher is at `/tasks/`. It creates success, delayed, failed,
-retrying, and email-queue tasks. The panel is at `/admin/dj-huey-panel/`.
-Set `HUEY_REDIS_URL` to switch the example queues to Redis. Docker Compose
+## Run the example
+
+The example defaults to SQLite for Django and Huey, with history and payload
+storage enabled. After installing the development dependencies above:
+
+```sh
+cd example_project
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+In two other terminals, activate the same environment and run these from
+`example_project/`, one per terminal:
+
+```sh
+python manage.py djangohuey --queue default
+python manage.py djangohuey --queue emails
+```
+
+Open `http://127.0.0.1:8000/admin/` and log in. The staff-only launcher at `/tasks/`
+creates successful, slow, delayed, failing, retrying, and email-queue tasks.
+The retry example deliberately fails all three attempts. The email task returns
+a demonstration message; it does not send an email. A periodic task is registered
+every five minutes. The panel is at `/admin/dj-huey-panel/`; choose the History
+source to see completed tasks.
+
+Set `HUEY_REDIS_URL` in every web and consumer terminal to switch the example
+queues to Redis. Docker Compose
 provides Redis and the web/consumer processes, with consumers waiting for the web
 server's post-migration health check. Redis is the only separate service required.
 
+From the repository root:
+
+```sh
+docker compose up --build -d
+docker compose exec web python manage.py createsuperuser
+docker compose logs -f web default_consumer email_consumer
+# Stop the example when finished:
+docker compose down
+```
+
+The example is a development application with a fixed example secret and
+`DEBUG=True`; configure your own Django application for deployment.
+
+## Checks
+
 Unit tests execute real MemoryHuey tasks. The process test uses isolated SQLite
 files to verify signals in separate Django application and consumer processes.
+The reusable CI workflow currently runs these Python/Django pairs:
+
+| Python | Django |
+| --- | --- |
+| 3.9 | 4.2 |
+| 3.12 | 5.2 |
+| 3.14 | 6.0 |
+
+Each job installs dependencies within the package's declared ranges. These are
+the configured CI combinations; they do not assert coverage of every supported
+Python, Django, or Huey version. Service and distribution jobs use Python 3.12;
+the service job constrains Django to 5.2.
 
 ## Redis and PostgreSQL integration tests
 
@@ -37,7 +98,9 @@ Use isolated test services. The tests create and drop uniquely named PostgreSQL
 databases, so the test role needs database creation permission. Redis data uses
 unique queue namespaces; the tests never flush the Redis database. Coverage
 includes regular and priority Redis queues, scheduling, preserved results, retries,
-and overlapping executions writing PostgreSQL history from separate consumers.
+overlapping executions writing PostgreSQL history from separate consumers,
+recording failures visible across processes when history writes fail, and cleanup
+retaining a task that resumes while waiting for its PostgreSQL row lock.
 
 Service tests are skipped in a normal test run. With `--run-service-tests`, missing
 endpoints or unavailable services fail the run. CI runs them in a dedicated job
@@ -57,5 +120,89 @@ version. `--release-tag v0.1.0` also validates the artifact's version against a 
 
 The reusable checks workflow is shared by pushes, pull requests, and releases.
 Release jobs check out the exact release commit; publishing downloads the same
-distributions that passed all checks, rather than rebuilding them. Configure
-PyPI Trusted Publishing and the repository's `pypi` environment before releasing.
+distributions that passed all checks, rather than rebuilding them. Distribution
+checks run only after the unit and service jobs pass.
+
+## Build the documentation
+
+```sh
+mkdocs serve
+mkdocs build --strict
+```
+
+`mkdocs serve` previews the documentation locally. Strict builds validate the
+MkDocs configuration and documentation links. Include every new page in
+`mkdocs.yml` and compare examples against the implementation when settings or
+behavior change.
+
+## AI development workflow
+
+The repository adopts
+[agent-copier-template](https://github.com/lanshark/agent-copier-template)
+release `2026.11.30.01`. Read root `AGENTS.md` and the
+[shared workflow](ai/workflow.md) before implementation. The
+[architecture](architecture.md) and [vision](vision.md) are bootstrap drafts of
+the existing package, with open questions for maintainer review. The
+[Python guide](ai/standards/python.md) uses **120 characters**, matching Ruff.
+
+`features/ai-driven-development/` records the adoption and its ADR. Document other
+features when first touched. To scaffold one from a Git checkout:
+
+```sh
+scripts/new-feature.sh feature-slug
+```
+
+Fill in the new feature's requirements and skill guidance, then record modifying
+prompts and verification in its append-only history. Codex and Claude Code find
+the same canonical feature/skill documents through `.agents/skills/` and
+`.claude/skills/`. Windows checkouts need symlink support (Developer Mode and
+`git config core.symlinks true`). Use a Git checkout for Copier updates and agent
+skill development; the source archive includes the canonical documents/scripts.
+
+Copier 9.4+ is a development tool, not a package runtime dependency. The separate
+answers file records the source, version, line length, and validation commands.
+From a clean Git working tree, review template updates with:
+
+```sh
+copier update -a .copier-answers.agents.yml --data python_line_length=120
+```
+
+The template owns `docs/ai/`, feature scaffolds, helper scripts, and skill links;
+project-specific rules belong in `AGENTS.md`. Project-owned vision, architecture,
+agent entry documents, and adoption feature documents are retained on updates.
+The one local workflow adaptation changes the sample task-ADR filename to use
+Huey terminology; retain that project wording when reviewing updates.
+
+Root `AGENTS.md` also retains the project's two-space YAML convention and treats
+an explicit implementation request as authorization for the necessary reversible
+work. The generated workflow uses autonomous mode; commits, pushes, publication,
+and repository changes still require an explicit user request. No third-party
+agent plugin is enabled by this template adoption. Template attribution and the
+MIT notice are in root `THIRD_PARTY_NOTICES.md`.
+
+## Release setup and procedure
+
+Before publishing, configure the target GitHub repository, its `pypi` environment,
+and PyPI Trusted Publishing for that repository and
+`.github/workflows/python-publish.yml`. The Trusted Publisher workflow filename
+is `python-publish.yml`, with environment name `pypi`. The workflow uses OIDC
+rather than an API token. Configure GitHub Pages to serve the documentation
+deployed to the `gh-pages` branch if documentation hosting is desired.
+
+For a release:
+
+1. Set the intended version in `pyproject.toml` and run the local checks above.
+2. Install the wheel in a representative Django application and verify its queue
+   configuration, permissions, redaction, and any enabled history tracking.
+3. Commit and push the release revision once the repository is ready, and wait
+   for GitHub Actions to pass.
+4. Publish a GitHub release with a matching tag, for example `v0.1.0` for package
+   version `0.1.0`. Publishing the release triggers the workflow.
+
+The workflow rechecks the release revision, validates the tag against the wheel
+version, uploads the checked distributions as `release-dists`, and publishes
+those artifacts to PyPI. It then deploys documentation. Every `published` release
+event follows this flow, including releases marked as prereleases; the workflow
+does not target TestPyPI. If documentation deployment fails after package
+publication, the package may already be available on PyPI. Inspect the workflow
+jobs separately when diagnosing a failed release.

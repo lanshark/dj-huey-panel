@@ -1,0 +1,17 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 2026.11.30.01
+_src_path: https://github.com/lanshark/agent-copier-template.git
+adoption_date: '2026-12-01'
+agents:
+- claude
+- codex
+changelog_rule: false
+language: python
+lint_cmd: ruff check dj_huey_panel tests example_project tools && ruff format --check
+    dj_huey_panel tests example_project tools
+project_name: Django Huey Panel
+python_line_length: 120
+test_cmd: python -m pytest
+typecheck_cmd: ''
+use_ponytail: false
+workflow_mode: autonomous

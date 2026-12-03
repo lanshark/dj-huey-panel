@@ -1,5 +1,5 @@
 site_name: Django Huey Panel
-site_description: A Django Admin panel for browsing, inspecting, and managing Huey queues and execution history
+site_description: A Django Admin panel for inspecting Huey queues and recording optional execution history
 site_author: Scott Sharkey
 
 theme:
@@ -38,7 +38,15 @@ nav:
   - Getting Started:
       - Installation: installation.md
       - Configuration: configuration.md
-  - Development: development.md
+  - Troubleshooting: troubleshooting.md
+  - Development:
+      - Contributor guide: development.md
+      - Architecture (draft): architecture.md
+      - Vision (draft): vision.md
+      - AI workflow: ai/workflow.md
+      - Python standards: ai/standards/python.md
+      - Bootstrap skill: ai/skills/bootstrap-ai-docs/SKILL.md
+      - ADR template: adr/template.md
 
 markdown_extensions:
   - pymdownx.highlight:
