@@ -30,7 +30,7 @@ jobs:
           ref: main
       - name: Install uv
         if: steps.credentials.outputs.enabled == 'true'
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
       - name: Update root pre-commit hooks
         if: steps.credentials.outputs.enabled == 'true'
         run: uv tool run pre-commit autoupdate --config .pre-commit-config.yaml
