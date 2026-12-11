@@ -32,10 +32,10 @@ jobs:
               django: "5.2"
             huey: "==3.0.0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.runtime.python }}
       - run: pip install -e '.[dev,redis]' "Django~=${{ matrix.runtime.django }}.0" "huey${{ matrix.huey }}"
@@ -72,10 +72,10 @@ jobs:
       HUEY_PANEL_TEST_REDIS_URL: redis://localhost:6379/0
       HUEY_PANEL_TEST_POSTGRES_DSN: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - run: pip install -e '.[dev,integration]' 'Django~=5.2.0' "huey${{ matrix.huey }}"
@@ -85,10 +85,10 @@ jobs:
     needs: [tests, service-tests]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - run: pip install -e '.[dev]'
@@ -100,7 +100,7 @@ jobs:
         run: |
           python tools/check_wheel.py dist/*.whl --release-tag "$RELEASE_TAG" --django 'Django~=5.2.0' --huey 'huey~=2.6.0'
           python tools/check_wheel.py dist/*.whl --release-tag "$RELEASE_TAG" --django 'Django~=6.1.0' --huey 'huey>=3,<4'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: release-dists
           path: dist/
