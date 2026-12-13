@@ -18,6 +18,8 @@ Accepted
   migrations, templates, static files, and the Python line length of 120.
 - Keep wheels restricted to `dj_huey_panel` plus distribution metadata. Source
   archives include the example, tests, tools, documentation, and workflow assets.
+- Include the example's root `.dockerignore` in source archives so container
+  builds use the same context exclusions outside a Git checkout.
 - Encode the first beta as `0.1.0b1`, with a Beta development-status classifier
   and project URLs; follow the release policy in `features/releases/feature.md`.
 

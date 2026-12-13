@@ -44,6 +44,14 @@ jobs:
       - run: ruff format --check dj_huey_panel tests example_project tools .github/scripts
       - run: python example_project/manage.py check
       - run: python example_project/manage.py makemigrations --check --dry-run
+      - name: Build and check the baseline example container
+        if: matrix.runtime.python == '3.12' && matrix.runtime.django == '5.2' && matrix.huey == '~=2.6.0'
+        run: |
+          docker build --pull --tag dj-huey-panel-example:ci --file example_project/Dockerfile .
+          docker run --rm dj-huey-panel-example:ci python --version
+          docker run --rm dj-huey-panel-example:ci sh -c 'test ! -e /app/.git && test ! -e /app/example_project/db.sqlite3'
+          docker run --rm dj-huey-panel-example:ci python manage.py check
+          docker run --rm dj-huey-panel-example:ci python manage.py migrate --noinput
 
   service-tests:
     name: Redis/PostgreSQL / Huey ${{ matrix.huey }}

@@ -29,9 +29,9 @@ python -m pip install 'pre-commit>=4'
 pre-commit install
 ```
 
-On Windows, activate `.venv\Scripts\Activate.ps1` in PowerShell. Git access is
-required while the repository is private. Docker is optional for ordinary tests;
-the example can use SQLite without a broker. See the development guide for
+On Windows, activate `.venv\Scripts\Activate.ps1` in PowerShell. The repository
+is public; fork it to submit a pull request. Docker is optional for ordinary
+tests; the example can use SQLite without a broker. See the development guide for
 running the example and isolated Redis/PostgreSQL integration tests.
 
 ## Making and validating changes
@@ -90,7 +90,9 @@ Changes to support policy need matching requirements, documentation, and CI.
 ## Maintenance automation
 
 Dependabot checks PEP 621 dependencies in the root pyproject.toml and the example
-Dockerfile weekly. The nightly maintenance workflow updates root pre-commit hook
+Dockerfile weekly. Python image updates stay within the 3.12 baseline; major and
+minor interpreter updates require a deliberate support-policy, CI, and docs change.
+The nightly maintenance workflow updates root pre-commit hook
 revisions and numeric Action tags in `.github/workflows/`; it preserves SHA pins,
 named channels such as `release/v1`, and local workflow references.
 

@@ -170,3 +170,64 @@ Verification:
   checks passed. No database migration is required for these string statuses.
 - No supported dependency bound changed, and nothing was staged, committed,
   pushed, or changed in a remote repository.
+
+### 2026-12-12 - Align the beta example with the supported baseline
+
+Prompt:
+
+> Fix the Python version mismatch and align the example, CI, and support documentation before we release the beta. Make the repository public
+
+Intent before implementation:
+
+- Restore the Docker example to Python 3.12 / Django 5.2 LTS / Huey 2.6 and
+  exercise that actual container in the existing primary CI lane.
+- Keep the accepted Python 3.12/3.14 and Huey 2.6/3 matrix; prevent Dependabot
+  from changing the example's Python series without a support-policy change.
+- Work from current origin/main (8613db9) on codex/align-beta-python, preserving
+  the old prep-release branch and the newer merged Action updates.
+- Docker is not installed locally; validate baseline commands, configuration,
+  and documentation locally and record container execution as a CI requirement.
+
+Implementation and verification:
+
+- Restored the reference image to Python 3.12-slim and pinned Django/Huey to
+  compatible 5.2/2.6 patch series. The existing host matrix remains unchanged.
+- Added actual Docker build, interpreter output, Django check, and fresh migration
+  commands to the existing primary CI job. Added root build-context exclusions.
+- Baseline Python 3.12.14 / Django 5.2.20 / Huey 2.6.0: 119 tests passed,
+  23 skipped (15 Huey 3-only cases and eight opt-in service cases).
+- An isolated copy of the example passed system/migration checks, auth/CSRF,
+  all six launcher task types through separate consumers, retry attempts,
+  history/detail views, preserved results, and static collection.
+- Actionlint, Ruff lint/format (including .github/scripts), strict MkDocs,
+  pre-commit in a disposable checkout, and git diff checks passed.
+- Docker is not installed locally. The container build and new CI step have not
+  executed; require successful CI on the eventual release revision.
+- No application behavior or version changed. No files were staged, committed,
+  or pushed; changes remain on codex/align-beta-python.
+
+Follow-up prompt:
+
+> podman is available locally
+
+Follow-up intent:
+
+- Use rootless Podman to build the same Dockerfile and execute the baseline
+  container checks locally. Preserve existing containers and repository settings.
+- Add reproducible Podman commands to the development guide and record actual
+  results; the new GitHub CI step still requires a future remote run.
+
+Follow-up verification:
+
+- Rootless Podman 4.9.3 built the actual example Dockerfile successfully.
+  Runtime versions: Python 3.12.16, Django 5.2.20, Huey 2.6.0, django-huey 1.3.1.
+- The first image probe exposed a nested local SQLite file in the build context.
+  Changed exclusions to recursive **/ patterns and rebuilt; the image now omits
+  Git state, the local virtualenv, example SQLite, and all application .db files.
+- Disposable containers passed Django system checks, all fresh database
+  migrations, and makemigrations --check --dry-run. No application schema changed.
+- Added the clean-context assertion to the primary CI job. Documented Podman
+  commands and retained Docker commands for GitHub's runner.
+- Actionlint, disposable-copy pre-commit, strict MkDocs, and diff checks passed.
+  This closes the local container-validation gap above; remote CI still requires
+  an authorized commit/push. Existing user containers were not modified.

@@ -29,6 +29,11 @@ Use this skill when changing runtime compatibility requirements or validation.
 - Audit unsupported major versions in isolated environments without resolving
   their requirements through the package's supported dependency constraint.
 - Read `docs/adr/0004-support-huey-2-and-3.md` for the current support policy.
+- Keep the Docker example and its Dependabot update rules on the primary
+  baseline. A Python-series change needs matching CI and support documentation.
+- Validate Dockerfile changes through an actual image build and Django checks
+  with Docker or Podman when available; the primary CI lane must exercise the
+  container too.
 
 ## Validation
 

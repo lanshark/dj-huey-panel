@@ -20,6 +20,8 @@ Accepted
   two-space YAML, and tab-indented Makefile recipes. Preserve managed Copier assets.
 - Use Dependabot for PEP 621 Python metadata and the example Dockerfile; let the
   supplied maintenance script/workflow update hook and numeric Action versions.
+- Keep the Docker example's Python series at the approved primary baseline;
+  allow patch updates while ignoring automatic Python major/minor upgrades.
 - Preserve SHA-pinned actions, named channels, local reusable workflows, and Docker
   references. Open maintenance PRs only in the owned repository, using a configured
   repository-scoped automation token with the required workflow-edit permissions.

@@ -3,9 +3,10 @@
 ## Status
 
 Draft overview, bootstrapped from the implementation and tests on 2026-12-01 and
-refreshed on 2026-12-02. Statements below describe observed behavior and accepted
-ADRs; open design questions are listed separately. The implementation through
-`ab8c00d` is pushed to `origin/main` and passed all 12 CI jobs; see the
+refreshed for beta preparation. Statements below describe observed behavior and
+accepted ADRs; open design questions are listed separately. Revision `8613db9`
+on `origin/main` passed all 12 CI jobs. Every beta release revision must pass
+its own full CI run, including the reference container checks; see the
 [validation record](compatibility.md#remote-ci-validation-on-2026-12-02).
 
 ## Architecture Principles
@@ -88,6 +89,9 @@ process-local; shared Redis/SQLite storage can expose markers across processes.
 - Django handles Admin/auth/session persistence and optional task history.
 - The example uses SQLite for Django and Huey by default, and Redis when
   `HUEY_REDIS_URL` is set. Its consumers run separately.
+- The reference container uses Python 3.12 / Django 5.2 / Huey 2.6 with compatible
+  patch updates. The primary CI lane builds it and checks Django and migrations;
+  other supported combinations retain their host matrix coverage.
 - Redis/PostgreSQL service tests exercise shared storage and concurrent recording;
   these services are not required for the base package.
 - Django Control Room and Django Debug Toolbar are not runtime dependencies.
@@ -146,8 +150,8 @@ Record modifying prompts and verification in the relevant feature history.
   validates the exact revision/tag and publishes the tested distributions through
   `pypi`. A separate Pages workflow deploys strict MkDocs artifacts from `main`
   through `github-pages`; it is independent of package publication.
-- The active origin is the maintainer-owned `lanshark/dj-huey-panel`, currently
-  private with default branch `main` and eventual public visibility planned.
+- The active origin is the public, maintainer-owned `lanshark/dj-huey-panel`
+  repository with default branch `main`.
   The first beta uses `0.1.0b1` / `v0.1.0b1`; see
   [ADR 0006](adr/0006-publish-betas-and-deploy-pages-independently.md) and the
   [release specification](releases.md) for setup status and remaining work.

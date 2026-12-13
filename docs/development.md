@@ -2,13 +2,13 @@
 
 ## Environment and checks
 
-From the repository root, create and activate a virtual environment using a
-Python version compatible with your Django version:
+From the repository root, create and activate a Python 3.12 virtual environment
+for the primary supported baseline:
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[dev,redis]'
+python -m pip install -e '.[dev,redis]' 'Django~=5.2.0' 'huey~=2.6.0'
 python -m pytest
 ruff check dj_huey_panel tests example_project tools .github/scripts
 ruff format --check dj_huey_panel tests example_project tools .github/scripts
@@ -28,6 +28,8 @@ For local Git hooks, install `python -m pip install 'pre-commit>=4'`, run
 describes the hook scope, issue/PR guidance, Discussions, and maintenance token
 setup. The hooks use the same Ruff configuration and two-space YAML convention
 as the repository; maintenance Python scripts are included in CI's Ruff checks.
+For other supported runtime combinations, select a Python version and dependency
+constraints from the [compatibility policy](compatibility.md).
 
 ## Run the example
 
@@ -61,6 +63,12 @@ queues to Redis. Docker Compose
 provides Redis and the web/consumer processes, with consumers waiting for the web
 server's post-migration health check. Redis is the only separate service required.
 
+The Docker example follows the primary Python 3.12 / Django 5.2 / Huey 2.6
+baseline, with compatible patch updates. The source example can also run in
+the other supported host environments listed below. Dependabot keeps the image
+within Python 3.12; changing its interpreter series requires updating the support
+policy, CI, and documentation together.
+
 From the repository root:
 
 ```sh
@@ -70,6 +78,18 @@ docker compose logs -f web default_consumer email_consumer
 # Stop the example when finished:
 docker compose down
 ```
+
+To check the reference image locally with Podman instead of Docker, run from the
+repository root:
+
+```sh
+podman build --tag localhost/dj-huey-panel-example:check --file example_project/Dockerfile .
+podman run --rm localhost/dj-huey-panel-example:check python --version
+podman run --rm localhost/dj-huey-panel-example:check python manage.py check
+podman run --rm localhost/dj-huey-panel-example:check python manage.py migrate --noinput
+```
+
+These checks use the image's default SQLite settings without external services.
 
 The example is a development application with a fixed example secret and
 `DEBUG=True`; configure your own Django application for deployment.
@@ -92,6 +112,10 @@ uses Python 3.12 / Django 5.2 / Huey 3.0.0. These are
 the configured CI combinations; they do not assert coverage of every supported
 Python, Django, or Huey version. Service and distribution jobs use Python 3.12;
 the service jobs constrain Django to 5.2 and run both Huey majors.
+The Python 3.12 / Django 5.2 / Huey 2.6 lane also builds the actual example
+container and runs `python --version`, `manage.py check`, and fresh migrations.
+Docker or Podman can reproduce that container check locally; ordinary host
+tests remain independent of containers.
 
 The baseline is Python 3.12 / Django 5.2 LTS / Huey 2.6. All supported jobs use
 the declared Huey range `>=2.6,<4`, with explicit constraints per job so that

@@ -2,24 +2,28 @@
 
 ## Status
 
-Draft product plan, bootstrapped on 2026-12-01 and refreshed on 2026-12-02.
+Draft product plan, bootstrapped on 2026-12-01 and refreshed for beta preparation.
 Current behavior and accepted scope decisions are recorded below; future goals
 and acceptance targets remain for the maintainer to decide.
 
 ## Current Delivery Status
 
-As of 2026-12-02, the active origin is the private
+The active origin is the public
 [lanshark/dj-huey-panel repository](https://github.com/lanshark/dj-huey-panel),
 with default branch `main`. The Huey conversion, optional history, Huey 2.6/3
-support, agent workflow, and Hatch packaging are committed and pushed through
-`ab8c00d`. All 12 CI jobs passed for that revision; see the
+support, agent workflow, Hatch packaging, and contributor automation are committed
+on `main`. Revision `8613db9` passed all 12 CI jobs in
+[run 48686948301](https://github.com/lanshark/dj-huey-panel/actions/runs/48686948301).
+Every beta release revision must pass its own full CI run, including the
+reference container checks.
+Earlier results are preserved in the
 [validation record](compatibility.md#remote-ci-validation-on-2026-12-02).
 
 The first release is the **0.1.0 beta series**, starting with package version
 `0.1.0b1` and GitHub prerelease tag `v0.1.0b1`. Beta preparation was committed and
 pushed as `6de6b19`; its 12 CI jobs and first Pages deployment passed. No GitHub
-release was listed when checked on 2026-12-02. The maintainer owns the repository and plans to make it
-public later; the visibility change is not part of Pages setup. The complete
+release was listed when checked on 2026-12-02. The maintainer subsequently authorized
+public repository visibility, which is now applied independently of Pages setup. The complete
 TestPyPI rehearsal for `850f40d` / `0.1.0b1` passed all 14 jobs, including
 publication, artifact identity, and four clean installation checks. Production
 PyPI setup and GitHub release publication remain pending. See the
@@ -88,6 +92,4 @@ These are current engineering checks rather than newly agreed product targets.
 - Which additional features, user-facing outcomes, and performance targets define
   the first release?
 - Which production deployment environments should receive explicit validation?
-- When should the repository become public? Eventual public visibility and an
-  initial beta release are confirmed.
 - Should future process health or task-management capabilities become product scope?

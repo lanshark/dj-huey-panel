@@ -81,6 +81,7 @@ only-include = [
   "mkdocs.yml",
   "Makefile",
   "docker-compose.yml",
+  ".dockerignore",
   "codecov.yml",
 ]
 

@@ -15,13 +15,13 @@ Accepted
   version `0.1.0b1` and GitHub tag `v0.1.0b1`, marked as a GitHub prerelease.
 - Use beta metadata and explicit beta installation instructions; retain the
   accepted Python/Django/Huey support policy and license attribution.
-- The existing origin is `lanshark/dj-huey-panel`, owned by the maintainer. It will
-  eventually be public; changing visibility is a separate authorized action.
+- The origin is the maintainer-owned public `lanshark/dj-huey-panel` repository.
+  The maintainer explicitly authorized public visibility on this alignment task.
 - Serve MkDocs at `https://lanshark.github.io/dj-huey-panel/` through GitHub Pages
   Actions artifacts. Deploy documentation from `main` on relevant pushes or a
   manual dispatch from `main`, independently of PyPI publication.
-- Configure Pages when the current private-repository plan permits; if the
-  service rejects setup, record the exact blocker and the future setup steps.
+- Keep Pages configured for the public repository and verify live settings
+  separately from local workflow/documentation changes.
 - Keep PyPI releases using the exact distributions produced by release checks.
 - Separate environments: automatic `github-pages` for `main`, reviewed `pypi`
   for release tags, and `testpypi` for manually dispatched rehearsals from `main`.
@@ -50,14 +50,13 @@ Accepted
 ## Constraints
 
 - Preserve all existing working-tree edits and runtime behavior.
-- The maintainer approved commits/pushes and TestPyPI setup/rehearsal. Do not
-  publish to production PyPI, create a GitHub release, or change visibility.
+- Production PyPI publication and GitHub release creation need separate
+  authorization. Public repository visibility is authorized for this task.
 - Documentation deployment must not depend on successful PyPI publication.
 - A GitHub prerelease flag alone does not encode a Python beta version.
 
 ## Open Questions
 
-- When should the repository become public?
 - Is the PyPI name available to the maintainer, and is its Trusted Publisher set up?
 
 ## Verified Release Preparation
