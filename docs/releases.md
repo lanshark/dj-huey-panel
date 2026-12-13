@@ -136,6 +136,18 @@ Transient index/network errors are retried for a bounded period; invalid files,
 signatures, or publisher identities fail verification. A failure occurs after
 publication and cannot undo an upload.
 
+For a future authorized production upload, the same verification job then uses
+`tools/check_testpypi.py --index pypi` to download only the exact published wheel
+without dependencies or cache, comparing its SHA-256 with the checked artifact.
+The helper retains its historical filename and TestPyPI default. It runs
+`tools/check_wheel.py` twice against the verified download: Huey 2.6 / Django 5.2
+and Huey 3 / Django 6.1, each with separate native and named virtual environments
+outside the checkout. Installs use normal PyPI with inherited pip configuration
+disabled, run `pip check`, then exercise migrations, permissions, redaction,
+history, templates, and static files. Failures fail the verification job.
+Prereleases skip this entire production job; this does not publish the current
+beta to production.
+
 | Index | Expected repository | Workflow | Environment |
 | --- | --- | --- | --- |
 | TestPyPI | `lanshark/dj-huey-panel` | `testpypi.yml` | `testpypi` |

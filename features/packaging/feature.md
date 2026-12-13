@@ -33,6 +33,8 @@ Accepted
   archive outside the Git checkout.
 - Native/named clean-wheel smoke checks pass on Huey 2.6 and 3 with normal pip
   dependency resolution. Editable installation works with Hatchling.
+- Clean-wheel installs disable inherited pip configuration and caches, select
+  normal PyPI explicitly, and pass pip check before application smoke checks.
 - The declared minimum backend handles the selected build configuration and
   preserves license files and package data.
 - Docs, code coverage configuration, and build commands reflect the new backend;

@@ -35,7 +35,8 @@ def main():
     if args.release_tag and Version(args.release_tag.removeprefix("v")) != Version(metadata["Version"]):
         parser.error(f"Release tag {args.release_tag!r} does not match wheel version {metadata['Version']!r}")
 
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    env = {key: value for key, value in os.environ.items() if not key.startswith("PIP_")}
+    env.update(PYTHONDONTWRITEBYTECODE="1", PIP_CONFIG_FILE=os.devnull)
     for name in ("PYTHONPATH", "PYTHONHOME", "DJANGO_SETTINGS_MODULE"):
         env.pop(name, None)
     with TemporaryDirectory(prefix="dj-huey-panel-wheel-") as temporary:
@@ -51,11 +52,23 @@ def main():
             requirement = str(wheel) + ("[django-huey]" if integration == "named" else "")
             requirements = [requirement] + [value for value in (args.django, args.huey) if value]
             subprocess.run(
-                [str(python), "-m", "pip", "install", "--disable-pip-version-check", *requirements],
+                [
+                    str(python),
+                    "-m",
+                    "pip",
+                    "--isolated",
+                    "install",
+                    "--disable-pip-version-check",
+                    "--no-cache-dir",
+                    "--index-url",
+                    "https://pypi.org/simple/",
+                    *requirements,
+                ],
                 cwd=working,
                 env=env,
                 check=True,
             )
+            subprocess.run([str(python), "-m", "pip", "--isolated", "check"], cwd=working, env=env, check=True)
             subprocess.run([str(python), str(script), integration], cwd=working, env=env, check=True)
 
 

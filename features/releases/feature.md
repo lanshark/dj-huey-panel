@@ -34,6 +34,10 @@ Accepted
 - Run verification in separate read-only jobs, with bounded index-lag retries.
   Invalid signatures, artifacts, or publisher identities must fail verification.
   These publish attestations do not establish SLSA build provenance.
+- After production attestation verification, download the exact wheel from PyPI
+  without dependencies/cache and compare its SHA-256 with the checked artifact.
+  Run native/named smoke checks in four fresh environments across Huey 2.6 and 3,
+  including pip dependency consistency checks. Prereleases skip this automation.
 - Separate environments: automatic `github-pages` for `main`, reviewed `pypi`
   for release tags, and `testpypi` for manually dispatched rehearsals from `main`.
   Production PyPI publishing needs separate authorization even when configured.
@@ -63,6 +67,8 @@ Accepted
 - Both indexes have post-publication attestation checks for every checked wheel
   and source archive. Focused tests reject missing/invalid attestations, changed
   bytes, unexpected publishers, and non-publish predicates.
+- Production installation tests use the hash-verified downloaded wheel and
+  normal PyPI dependencies. Download, consistency, and smoke failures fail the job.
 
 ## Constraints
 

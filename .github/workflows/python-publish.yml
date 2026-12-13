@@ -51,3 +51,11 @@ jobs:
         run: >-
           python tools/check_attestations.py dist/* --index pypi
           --repository lanshark/dj-huey-panel --workflow python-publish.yml --environment pypi
+      - name: Download and hash-check the production PyPI wheel
+        run: python tools/check_testpypi.py dist/*.whl --index pypi --output-dir pypi-dist
+      - name: Check production installations on both Huey majors
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python tools/check_wheel.py pypi-dist/*.whl --release-tag "$RELEASE_TAG" --django 'Django~=5.2.0' --huey 'huey~=2.6.0'
+          python tools/check_wheel.py pypi-dist/*.whl --release-tag "$RELEASE_TAG" --django 'Django~=6.1.0' --huey 'huey>=3,<4'
