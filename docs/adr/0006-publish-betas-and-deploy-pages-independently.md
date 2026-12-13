@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; prerelease publishing behavior superseded by [ADR 0009](0009-keep-prereleases-off-production-pypi.md).
 
 ## Date
 

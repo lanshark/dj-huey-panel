@@ -1,6 +1,6 @@
 # Django Huey Panel
 
-Preparing **0.1.0 beta 1** (`0.1.0b1`). See the [release plan and beta notes](releases.md).
+**0.1.0 beta 2** (`0.1.0b2`) targets TestPyPI and a GitHub prerelease only. See the [release plan and beta notes](releases.md).
 
 A Django Admin panel for named queues from `django-huey` or the single queue
 provided by `huey.contrib.djhuey`. Inspect pending and scheduled tasks without

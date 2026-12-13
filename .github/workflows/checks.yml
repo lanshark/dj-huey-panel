@@ -102,6 +102,7 @@ jobs:
       - run: pip install -e '.[dev]'
       - run: mkdocs build --strict
       - run: python -m hatch build
+      - run: python -m twine check --strict dist/*
       - name: Check wheel outside the checkout
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}

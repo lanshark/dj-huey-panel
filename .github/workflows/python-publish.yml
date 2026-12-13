@@ -12,6 +12,7 @@ jobs:
       release_tag: ${{ github.event.release.tag_name }}
 
   pypi-publish:
+    if: ${{ !github.event.release.prerelease }}
     needs: checks
     runs-on: ubuntu-latest
     permissions:
@@ -30,6 +31,7 @@ jobs:
           attestations: true
 
   verify:
+    if: ${{ !github.event.release.prerelease }}
     needs: pypi-publish
     runs-on: ubuntu-latest
     timeout-minutes: 20

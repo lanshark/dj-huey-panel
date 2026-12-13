@@ -147,12 +147,12 @@ Record modifying prompts and verification in the relevant feature history.
   metadata, dependency extras, and explicit wheel/source file selection. Build
   with `python -m hatch build`; see [ADR 0005](adr/0005-use-hatch-for-packaging.md).
 - Pushes, PRs, and releases share the checks workflow. Release publication
-  validates the exact revision/tag and publishes the tested distributions through
-  `pypi`. A separate Pages workflow deploys strict MkDocs artifacts from `main`
+  validates the exact revision/tag. Prereleases skip production publishing;
+  non-prerelease releases can publish the checked files through protected `pypi`. A separate Pages workflow deploys strict MkDocs artifacts from `main`
   through `github-pages`; it is independent of package publication.
 - The active origin is the public, maintainer-owned `lanshark/dj-huey-panel`
   repository with default branch `main`.
-  The first beta uses `0.1.0b1` / `v0.1.0b1`; see
+  The current beta uses `0.1.0b2` / `v0.1.0b2` on TestPyPI and GitHub only; see
   [ADR 0006](adr/0006-publish-betas-and-deploy-pages-independently.md) and the
   [release specification](releases.md) for setup status and remaining work.
 

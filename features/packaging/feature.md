@@ -22,8 +22,10 @@ Accepted
   builds use the same context exclusions outside a Git checkout.
 - Keep attestation verification tooling in the development extra and source
   archive; it must not become an application runtime dependency.
-- Encode the first beta as `0.1.0b1`, with a Beta development-status classifier
+- Encode the current beta as `0.1.0b2`, with a Beta development-status classifier
   and project URLs; follow the release policy in `features/releases/feature.md`.
+- Include Twine in development tools and run `twine check --strict` against both
+  distributions in shared CI before uploading artifacts for publishing.
 
 ## Acceptance Criteria
 

@@ -15,6 +15,7 @@ ruff format --check dj_huey_panel tests example_project tools .github/scripts
 python example_project/manage.py check
 python example_project/manage.py makemigrations --check --dry-run
 python -m hatch build
+python -m twine check --strict dist/*
 python tools/check_wheel.py dist/*.whl
 mkdocs build --strict
 ```
@@ -153,6 +154,7 @@ Install the development extra as shown above, then build both distributions:
 
 ```sh
 python -m hatch build
+python -m twine check --strict dist/*
 ```
 
 Hatch uses the `hatchling.build` PEP 517/660 backend declared in pyproject.toml.
@@ -193,7 +195,7 @@ cleanup, Admin pages, templates, and collected static files.
 When testing Huey 3, the smoke script also checks timeout/rate-limit
 history, display redaction, and preserved application errors in each integration.
 An optional `--django 'Django~=5.2.0'` argument constrains the installed Django
-version. `--release-tag v0.1.0b1` also validates the beta artifact's version against a tag.
+version. `--release-tag v0.1.0b2` also validates the beta artifact's version against a tag.
 Use `--huey 'huey~=2.6.0'` or `--huey 'huey>=3,<4'` to select a Huey series.
 CI runs both selections against the same built wheel, with normal pip dependency
 resolution in native and named integration environments.
@@ -262,30 +264,20 @@ MIT notice are in root `THIRD_PARTY_NOTICES.md`.
 
 ## Release setup and procedure
 
-As checked on 2026-12-02, `main` is pushed through `ab8c00d`, all 12 CI jobs for
-that revision passed, and no GitHub release is listed. See the
-[validation record](compatibility.md#remote-ci-validation-on-2026-12-02) and
-[remaining release work](vision.md#next-release-work). PyPI publisher configuration
-and representative production application validation have not yet been verified.
-
-The first release is **0.1.0 beta 1**, with package version `0.1.0b1`, tag
-`v0.1.0b1`, and the GitHub prerelease flag enabled. The
-[release specification and checklist](releases.md) records beta scope,
-installation examples, recommended deployment environments, and publication steps.
-
-Before publishing, verify the existing `lanshark/dj-huey-panel` repository's `pypi`
-environment and PyPI Trusted Publishing for that repository. The Trusted Publisher
-workflow filename is `python-publish.yml`, with environment name `pypi` and owner
-`lanshark`. Confirm PyPI name access separately from GitHub ownership. The workflow
-uses OIDC rather than an API token.
+The current candidate is **0.1.0 beta 2**, package version `0.1.0b2`, tag
+`v0.1.0b2`. Its authorized channels are TestPyPI and a GitHub prerelease.
+Production PyPI is excluded. GitHub's `pypi` tag restriction/reviewer and the
+matching PyPI pending publisher were verified on 2026-12-13; those settings remain
+unused for this beta. See the [release specification](releases.md).
 
 Build the beta using `python -m hatch build`, then check it explicitly:
 
 ```sh
-python tools/check_wheel.py dist/dj_huey_panel-0.1.0b1-py3-none-any.whl \
-  --release-tag v0.1.0b1 --django 'Django~=5.2.0' --huey 'huey~=2.6.0'
-python tools/check_wheel.py dist/dj_huey_panel-0.1.0b1-py3-none-any.whl \
-  --release-tag v0.1.0b1 --django 'Django~=6.1.0' --huey 'huey>=3,<4'
+python -m twine check --strict dist/*
+python tools/check_wheel.py dist/dj_huey_panel-0.1.0b2-py3-none-any.whl \
+  --release-tag v0.1.0b2 --django 'Django~=5.2.0' --huey 'huey~=2.6.0'
+python tools/check_wheel.py dist/dj_huey_panel-0.1.0b2-py3-none-any.whl \
+  --release-tag v0.1.0b2 --django 'Django~=6.1.0' --huey 'huey>=3,<4'
 ```
 
 Install the wheel in a representative Django application and verify queue
@@ -293,9 +285,10 @@ configuration, permissions, redaction, and enabled history tracking. Commit and
 push the intended release revision when authorized, wait for CI to pass, then
 publish its matching GitHub prerelease. The workflow rechecks the release
 revision, validates the tag against the wheel version, uploads checked files as
-`release-dists`, and publishes those same artifacts to real PyPI. Every
-`published` release event follows this flow, including beta prereleases. Use the
-separate manual TestPyPI workflow for a rehearsal.
+`release-dists`. GitHub prereleases skip production publishing and verification.
+Use the manual TestPyPI workflow first, then attach its exact checked distributions
+to the matching GitHub prerelease at the exact rehearsed commit. Only separately
+authorized non-prerelease releases can upload to production PyPI after approval.
 
 Both publishing workflows explicitly enable PyPI publish attestations. Separate
 read-only jobs verify the published wheel and source archive against the checked

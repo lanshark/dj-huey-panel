@@ -20,6 +20,10 @@ For TestPyPI, also read `docs/adr/0007-rehearse-main-commits-on-testpypi.md`.
 - Keep documentation deployment independent of package publication, with Pages
   permissions only on the deployment job and `main` as its allowed branch.
 - Use tested release artifacts and PyPI Trusted Publishing, not stored API tokens.
+- Published GitHub prereleases must skip production publishing. See ADR 0009;
+  verify the skip after release creation. Tag the rehearsed commit and attach its
+  exact checked distributions, rather than rebuilding artifacts for GitHub.
+- Run Twine strict checks alongside Hatch builds before publishing.
 - Distinguish configured settings from recommendations and unverified PyPI setup.
 - Rehearsals use manual dispatch from `main` and its immutable commit SHA. Keep
   the TestPyPI publishing job outside reusable workflows, with its own environment.

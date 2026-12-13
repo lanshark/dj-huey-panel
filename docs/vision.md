@@ -19,15 +19,12 @@ reference container checks.
 Earlier results are preserved in the
 [validation record](compatibility.md#remote-ci-validation-on-2026-12-02).
 
-The first release is the **0.1.0 beta series**, starting with package version
-`0.1.0b1` and GitHub prerelease tag `v0.1.0b1`. Beta preparation was committed and
-pushed as `6de6b19`; its 12 CI jobs and first Pages deployment passed. No GitHub
-release was listed when checked on 2026-12-02. The maintainer subsequently authorized
-public repository visibility, which is now applied independently of Pages setup. The complete
-TestPyPI rehearsal for `850f40d` / `0.1.0b1` passed all 14 jobs, including
-publication, artifact identity, and four clean installation checks. Production
-PyPI setup and GitHub release publication remain pending. See the
-[release specification](releases.md) for scope, environments, and prerequisites.
+The current candidate is **0.1.0 beta 2**, version `0.1.0b2`, GitHub prerelease
+`v0.1.0b2`. This beta targets TestPyPI and GitHub only; production PyPI publication
+is excluded. The GitHub `pypi` environment and matching PyPI pending publisher
+were verified on 2026-12-13. The earlier `850f40d` / `0.1.0b1` TestPyPI rehearsal
+passed all 14 jobs; beta 2 must pass a new rehearsal with Twine and attestation
+checks before its exact artifacts are attached to the GitHub prerelease.
 
 ## Current Vision
 
@@ -76,16 +73,12 @@ These are current engineering checks rather than newly agreed product targets.
 
 ## Next Release Work
 
-1. Decide whether any additional functionality is required for the first release.
-2. Select a representative production Django application and deployment target;
-   validate queue configuration, permissions, redaction, and optional history.
-3. Verify the existing repository's `pypi` environment and PyPI Trusted Publisher;
-   Pages is now configured for Actions deployment with a `main`-only environment.
-   Pages has deployed successfully, and the first
-   [TestPyPI rehearsal](releases.md#testpypi-rehearsal) passed.
-4. Follow the [beta publication checklist](releases.md#beta-publication-checklist)
-   for `0.1.0b1`, including CI on the selected revision, a matching prerelease
-   tag, and explicit beta installation checks after publication.
+1. Complete `0.1.0b2` CI and its TestPyPI rehearsal, including strict Twine,
+   attestations for both distributions, and native/named installations.
+2. Publish GitHub prerelease `v0.1.0b2` from the exact rehearsed revision with its
+   exact artifacts; verify production publishing/verification are skipped.
+3. Defer other recommendations and production PyPI publication until these checks
+   pass and the maintainer chooses the next scope.
 
 ## Open Product Questions
 

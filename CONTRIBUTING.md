@@ -52,7 +52,8 @@ python example_project/manage.py check
 python example_project/manage.py makemigrations --check --dry-run
 mkdocs build --strict
 python -m hatch build
-python tools/check_wheel.py dist/dj_huey_panel-0.1.0b1-py3-none-any.whl
+python -m twine check --strict dist/*
+python tools/check_wheel.py dist/dj_huey_panel-0.1.0b2-py3-none-any.whl
 ```
 
 Use the actual built wheel filename when the version changes. Packaging changes
