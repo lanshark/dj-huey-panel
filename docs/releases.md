@@ -34,8 +34,9 @@ may change in response to feedback.
 - Hatch-built wheel/source distributions, packaged templates/static assets,
   retained MIT attribution, and an executable example application.
 
-The baseline is Python 3.12 / Django 5.2 LTS / Huey 2.6. Additional supported
-CI pairs and both Huey majors are listed in [Compatibility](compatibility.md).
+The baseline and reference container use Python 3.12 / Django 5.2 LTS / Huey 2.6.
+Additional supported CI pairs and both Huey majors are listed in
+[Compatibility](compatibility.md).
 History uses Django's `default` database and the panel uses the default Admin
 site. Consumer heartbeat, task cancellation, manual retry, and queue purge are
 outside the beta scope. See [Features and limits](features.md).
@@ -43,11 +44,11 @@ outside the beta scope. See [Features and limits](features.md).
 ## Repository and documentation
 
 The maintainer owns [lanshark/dj-huey-panel](https://github.com/lanshark/dj-huey-panel).
-It is currently private and will eventually become public. GitHub ownership
-does not establish PyPI project ownership; confirm access to the package name
+It is public following the maintainer's explicit visibility-change request.
+GitHub ownership does not establish PyPI project ownership; confirm access to the package name
 before configuring its publisher.
 
-The intended documentation address is
+The documentation address is
 [lanshark.github.io/dj-huey-panel](https://lanshark.github.io/dj-huey-panel/).
 The workflow in `.github/workflows/docs.yml` builds MkDocs strictly, uploads a
 Pages artifact, and deploys through `github-pages` on documentation/configuration
@@ -63,9 +64,9 @@ pushed as `6de6b19`, and its first
 completed successfully.
 
 To inspect or restore the publishing source, use **Settings → Pages → Build and
-deployment → Source → GitHub Actions**. Pages documentation will be public once
-deployed. The current account permits Pages hosting from this private repository;
-hosting and protection capabilities depend on the GitHub plan. See
+deployment → Source → GitHub Actions**. Both the repository and deployed
+documentation are public. Hosting and protection capabilities depend on the
+GitHub plan. See
 [GitHub Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## Deployment environments
@@ -85,8 +86,8 @@ unverified.
 Use **Selected branches and tags** for these restrictions: a branch rule `main`
 for Pages/TestPyPI and a tag rule `v*` for production PyPI. Configure `pypi` with
 the maintainer as a required reviewer once supported; allow self-review while there is only one
-release maintainer. Additional independent reviewers can be added later. Private
-repository environment and reviewer support varies by plan; see
+release maintainer. Additional independent reviewers can be added later.
+Environment and reviewer support varies by plan and repository visibility; see
 [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
 Use OIDC Trusted Publishing for PyPI and TestPyPI with separate publisher records.

@@ -11,6 +11,10 @@ updates:
 
   - package-ecosystem: "docker"
     directory: "/example_project"
+    # Interpreter-series changes require an explicit support-policy review.
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5

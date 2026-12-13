@@ -8,6 +8,11 @@ Huey 3 is supported alongside Huey 2.6.
 Named queues additionally use `django-huey>=1.3,<2`; native
 `huey.contrib.djhuey` does not require that extra.
 
+The reference Docker example uses Python `3.12-slim`, Django `~=5.2.0`, and
+Huey `~=2.6.0`, allowing compatible patch updates within that baseline.
+Dependabot cannot advance the Python image to another interpreter series;
+such changes require a support-policy review with matching CI and documentation.
+
 The supported CI matrix is:
 
 | Python | Django | Huey | Purpose |
@@ -26,6 +31,9 @@ Use the latest available patch release of each selected series.
 
 The four main pairs each produce two jobs; the pinned minimum check is a ninth
 job. Service and installed-wheel jobs also select each Huey major explicitly.
+The primary Python 3.12 / Django 5.2 / Huey 2.6 job additionally builds the
+example Dockerfile and runs its Python version, Django system check, and fresh
+database migrations. This container check does not replace the host matrix.
 
 See [ADR 0004](adr/0004-support-huey-2-and-3.md) for the
 maintainer-approved policy and [Development](development.md#checks) for commands.
@@ -82,8 +90,8 @@ production PyPI setup and publication remain pending.
 
 - Linux is the validated environment and the CI operating system.
 - The local example uses SQLite for Django/history and Huey queue storage.
-- Docker Compose demonstrates Python 3.12, Redis 7, Django, and separate consumers;
-  the included application uses development settings.
+- Docker Compose demonstrates Python 3.12, Django 5.2, Huey 2.6, Redis 7, and
+  separate consumers; the included application uses development settings.
 - Service tests exercise Redis queues with PostgreSQL history on Django's
   `default` database alias.
 - MemoryHuey is used for unit tests and is process-local.

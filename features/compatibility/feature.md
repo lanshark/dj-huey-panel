@@ -13,6 +13,10 @@ Accepted
 
 - Require Python 3.12+, Django 5.2+, and Huey `>=2.6,<4` for the supported release.
 - Use Python 3.12 / Django 5.2 LTS / Huey 2.6 as the primary baseline.
+- Keep the Docker example on that baseline with compatible patch updates. Build
+  and run its Django system/migration checks in the existing primary CI lane.
+- Prevent automated Python major/minor image updates until the support policy,
+  CI coverage, and example documentation are deliberately updated together.
 - Test Python/Django pairs 3.12/5.2, 3.14/5.2, 3.14/6.0, and 3.14/6.1.
 - Retain the Django 6.0 lane while that release remains supported (scheduled
   security support through April 2027); review its removal at that point.
@@ -31,6 +35,9 @@ Accepted
 - Distribution checks and real Redis/PostgreSQL tests pass on the baseline.
 - Installed-wheel checks cover both majors and integrations without bypassing
   dependency resolution; CI makes each major an explicit constraint.
+- The baseline CI job builds the actual example Dockerfile and checks a fresh
+  container; the container's default dependency series match the primary lane.
+  Local Git state, virtual environments, and example databases are not baked in.
 
 ## Constraints
 

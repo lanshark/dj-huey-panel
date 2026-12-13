@@ -127,3 +127,37 @@ Verification:
   documents, local config, issue templates, helper, and regression tests are present.
 - Wheel contents and metadata remain byte-identical to the TestPyPI-verified beta;
   only the source archive's development assets changed. No commit or push performed.
+
+### 2026-12-12 - Include the example build-context rules in source archives
+
+Prompt:
+
+> Fix the Python version mismatch and align the example, CI, and support documentation before we release the beta. Make the repository public
+
+Intent before implementation:
+
+- Include the root .dockerignore with the example's source distribution so
+  container builds use the same clean context from Git or source archives.
+- Preserve package metadata, wheel boundaries, and the beta version.
+
+Implementation and verification:
+
+- Included .dockerignore in the source whitelist, keeping VCS state, local
+  configuration, caches, build outputs, and runtime databases out of image builds.
+- Hatch built both distributions. Source archive inspection confirmed Dockerfile,
+  Compose, and context rules are present without Git/venv/database files.
+- A wheel rebuilt from the extracted source archive outside the checkout is
+  byte-identical to the original. Wheel boundaries and both license notices pass.
+- tools/check_wheel.py passed native/named clean installs with Django 5.2 and
+  Huey 2.6, including beta-tag metadata and application smoke checks.
+- Wheel SHA-256 is unchanged from the successful TestPyPI rehearsal:
+  7852ecb7eada39c7444cc2eed40c1946110a9e15d78bb03080a5e96d76425c63.
+- Package/runtime metadata and version remain unchanged; no commit or push.
+
+Container follow-up:
+
+- The maintainer pointed out that Podman is available. An actual image probe
+  caught the initial context patterns missing nested SQLite data; exclusions now
+  use recursive **/ patterns. A rebuilt image passed the clean-context probe.
+- Rebuilt distributions after this fix and confirmed the source archive contains
+  the exact current .dockerignore. Wheel SHA-256 remains identical to TestPyPI.

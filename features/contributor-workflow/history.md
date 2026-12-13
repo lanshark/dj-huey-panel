@@ -86,3 +86,27 @@ Intent:
   merging without bypassing repository protections.
 - Preserve repository settings and secrets; package publication and branch
   deletion are outside this request.
+
+### 2026-12-12 - Keep example updates within the supported Python baseline
+
+Prompt:
+
+> Fix the Python version mismatch and align the example, CI, and support documentation before we release the beta. Make the repository public
+
+Intent before implementation:
+
+- Restrict the example Docker dependency to Python 3.12 patch updates and
+  refresh contributor guidance now that the repository is public.
+- Preserve the newer merged hook/Action pins and existing maintenance workflow.
+- The compatibility feature records the baseline/container CI changes.
+
+Implementation and verification:
+
+- Dependabot ignores Python image semver-major and semver-minor updates, keeping
+  the reference container on Python 3.12 while permitting compatible patch updates.
+- Contributor guidance now describes public forks, the baseline, and deliberate
+  interpreter-series changes. Existing hook/Action pins and updater are preserved.
+- All pinned pre-commit hooks passed in a disposable Git copy, including Ruff,
+  YAML/TOML syntax, strict yamllint, whitespace, symlinks, and private-key checks.
+- Actionlint, strict MkDocs, Ruff lint/format including .github/scripts, and
+  git diff checks passed. Nothing was staged, committed, or pushed.
