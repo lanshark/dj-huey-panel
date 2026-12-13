@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dj-huey-panel"
-version = "0.1.0b1"
+version = "0.1.0b2"
 description = "A Django Admin panel for browsing and inspecting Huey task queues and execution history"
 readme = "README.md"
 license = "MIT"
@@ -50,6 +50,7 @@ dev = [
   "mkdocs-material>=9",
   "ruff>=0.9",
   "pypi-attestations>=0.0.32,<0.1",
+  "twine>=6,<8",
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -60,6 +60,7 @@ nav:
           - Beta releases and Pages: adr/0006-publish-betas-and-deploy-pages-independently.md
           - TestPyPI rehearsals: adr/0007-rehearse-main-commits-on-testpypi.md
           - Publish attestation verification: adr/0008-verify-publish-attestations.md
+          - Prereleases without production PyPI: adr/0009-keep-prereleases-off-production-pypi.md
           - ADR template: adr/template.md
 
 markdown_extensions:

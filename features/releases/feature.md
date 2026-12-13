@@ -11,8 +11,12 @@ Accepted
 
 ## Requirements
 
-- The first release is the 0.1.0 beta series, starting with the Python package
-  version `0.1.0b1` and GitHub tag `v0.1.0b1`, marked as a GitHub prerelease.
+- The current candidate is `0.1.0b2`, tagged `v0.1.0b2` as a GitHub prerelease.
+  Publish this beta only to TestPyPI and GitHub; production PyPI is excluded.
+- Published GitHub prereleases run shared checks but skip production publishing
+  and its verification job. Only non-prerelease releases can reach those jobs.
+- Attach the exact distributions from the successful TestPyPI rehearsal to the
+  GitHub prerelease and tag the exact rehearsed commit.
 - Use beta metadata and explicit beta installation instructions; retain the
   accepted Python/Django/Huey support policy and license attribution.
 - The origin is the maintainer-owned public `lanshark/dj-huey-panel` repository.
@@ -32,7 +36,7 @@ Accepted
   These publish attestations do not establish SLSA build provenance.
 - Separate environments: automatic `github-pages` for `main`, reviewed `pypi`
   for release tags, and `testpypi` for manually dispatched rehearsals from `main`.
-  Production PyPI publisher configuration needs separate setup.
+  Production PyPI publishing needs separate authorization even when configured.
 - Rehearse the exact dispatched `main` commit through the shared checks workflow,
   upload its checked artifacts only to TestPyPI with OIDC, and verify a matching
   wheel download before clean native/named installation checks on both Huey majors.
@@ -42,8 +46,11 @@ Accepted
 
 ## Acceptance Criteria
 
-- Hatch builds `0.1.0b1` artifacts with beta metadata and correct project URLs;
+- Hatch builds `0.1.0b2` artifacts with beta metadata and correct project URLs;
   the release tag matches metadata and clean wheel checks still pass.
+- Twine strict checks pass before distributions are made available to publishing.
+- The GitHub prerelease's production publishing and verification jobs are skipped;
+  its attached artifacts match the TestPyPI-verified checked files.
 - Strict MkDocs and actionlint checks pass. The Pages workflow uploads `site/`,
   uses `github-pages`, and limits deployment permissions to its deployment job.
 - Pages setup is verified through the API, or a service limitation is documented.
@@ -60,19 +67,21 @@ Accepted
 ## Constraints
 
 - Preserve all existing working-tree edits and runtime behavior.
-- Production PyPI publication and GitHub release creation need separate
-  authorization. Public repository visibility is authorized for this task.
+- This task authorizes TestPyPI rehearsal and GitHub prerelease publication.
+  Production PyPI uploads are prohibited for this beta.
 - Documentation deployment must not depend on successful PyPI publication.
 - A GitHub prerelease flag alone does not encode a Python beta version.
 
 ## Open Questions
 
-- Is the PyPI name available to the maintainer, and is its Trusted Publisher set up?
+- The pending publisher does not reserve the PyPI name; production creation and
+  upload remain untested until separately authorized.
 
 ## Verified Release Preparation
 
 - The first complete TestPyPI rehearsal passed all 14 jobs on 2026-12-02 for
   commit `850f40d` and version `0.1.0b1`, including OIDC publication, exact wheel
   hash verification, and four native/named installation checks.
-- TestPyPI account/publisher activation is complete. Production PyPI ownership,
-  its environment/publisher, and GitHub release publication remain separate work.
+- On 2026-12-13, the GitHub pypi environment and authenticated PyPI pending
+  publisher were verified against the expected repository/workflow/environment.
+  Production uploading remains untested and excluded from this beta.

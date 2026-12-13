@@ -1,7 +1,7 @@
 # Django Huey Panel
 
-**Release status:** preparing **0.1.0 beta 1** (`0.1.0b1`, tag `v0.1.0b1`).
-The beta has not been published. See [release notes and setup](docs/releases.md).
+**Release status:** **0.1.0 beta 2** (`0.1.0b2`, tag `v0.1.0b2`).
+This beta targets TestPyPI and a GitHub prerelease only; it is not a production PyPI release. See [release notes and setup](docs/releases.md).
 
 Inspect Huey task queues from Django Admin, with optional Django Control Room discovery.
 Supports named queues from `django-huey` and the single queue provided by
@@ -286,6 +286,7 @@ missing or unavailable services fail the run.
 Build configuration and dependency extras are defined in `pyproject.toml`.
 `python -m hatch build` uses Hatchling to create the wheel and source archive;
 install development tools with `python -m pip install -e '.[dev,redis]'`.
+Run `python -m twine check --strict dist/*` to validate both distributions before publication.
 
 The wheel check installs the built artifact into two clean virtual environments
 outside the checkout: native Huey without `django-huey`, and named queues with
@@ -295,11 +296,12 @@ pages, templates, and static files. It downloads dependencies through pip.
 Pushes, pull requests, and releases use the same reusable checks workflow. A
 release rechecks its exact commit, verifies that its tag matches the wheel
 version (an optional `v` prefix is accepted), and publishes the same distributions
-that passed the installed-wheel check. Publishing remains subject to the
+that passed Twine and installed-wheel checks. Production publishing remains subject to the
 repository's PyPI environment and Trusted Publisher configuration.
 
-The beta GitHub release must be marked as a prerelease; publishing it still
-uploads to real PyPI. Documentation deploys separately from `main` to
+The beta GitHub release must be marked as a prerelease. Prereleases run checks
+and skip production PyPI publishing and verification; attach the exact artifacts
+from the successful TestPyPI rehearsal. Documentation deploys separately from `main` to
 [GitHub Pages](https://lanshark.github.io/dj-huey-panel/). A manual TestPyPI
 rehearsal workflow verifies publication before the first production upload;
 see the [setup and rehearsal guide](docs/releases.md#testpypi-rehearsal).

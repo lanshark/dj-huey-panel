@@ -1,9 +1,10 @@
 # Installation
 
-The first planned release is **0.1.0 beta 1** (`0.1.0b1`). It has not been
-published yet. The instructions below work from a source checkout; once the
-beta is on PyPI, use the [explicit beta installation commands](releases.md#010-beta)
-for an existing application.
+The current beta is **0.1.0 beta 2** (`0.1.0b2`), intended for TestPyPI and
+GitHub prerelease distribution. Production PyPI publication is excluded.
+The instructions below work from a source checkout. For the prerelease wheel,
+see the [beta installation commands](releases.md#010-beta); its dependencies
+resolve from normal PyPI.
 
 ## Requirements
 

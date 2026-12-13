@@ -2,28 +2,40 @@
 
 ## 0.1.0 beta
 
-The first planned release is **0.1.0 beta 1**, encoded as Python package version
-`0.1.0b1` and GitHub tag `v0.1.0b1`. The beta has passed its TestPyPI rehearsal;
-production PyPI publication and a GitHub release are still pending. Mark the GitHub
-release as a prerelease. Further betas use `0.1.0b2`, `0.1.0b3`, and so on;
-the final release uses `0.1.0` after beta feedback has been addressed.
+The current candidate is **0.1.0 beta 2**, encoded as package version
+`0.1.0b2` and GitHub tag `v0.1.0b2`. It is intended for TestPyPI and a GitHub
+prerelease only. **This beta must not upload to production PyPI.** The previous
+`0.1.0b1` rehearsal is retained in the historical record below.
 
-Once published to PyPI, install this beta explicitly:
+After the GitHub prerelease is published, install its attached wheel while
+resolving dependencies from normal PyPI:
 
 ```sh
-# Native huey.contrib.djhuey integration:
-python -m pip install 'dj-huey-panel==0.1.0b1'
-# Named django-huey queues, with optional Redis support:
-python -m pip install 'dj-huey-panel[django-huey,redis]==0.1.0b1'
+python -m pip install \
+  'dj-huey-panel[django-huey,redis] @ https://github.com/lanshark/dj-huey-panel/releases/download/v0.1.0b2/dj_huey_panel-0.1.0b2-py3-none-any.whl'
 ```
 
-The GitHub prerelease flag describes the GitHub release. Python installers use
-the beta suffix in the package version; see
-[Python versioning](https://packaging.python.org/en/latest/discussions/versioning/).
-During beta testing, review release notes before upgrading; APIs and behavior
-may change in response to feedback.
+For native `huey.contrib.djhuey`, omit the `django-huey` extra. To test the
+TestPyPI artifact instead, download only this package from that index, then
+install the downloaded wheel with dependencies from normal PyPI:
+
+```sh
+python -m pip download --no-deps --only-binary=:all: \
+  --index-url https://test.pypi.org/simple/ 'dj-huey-panel==0.1.0b2'
+python -m pip install './dj_huey_panel-0.1.0b2-py3-none-any.whl[django-huey,redis]'
+```
+
+The GitHub release must be marked as a prerelease. The release workflow runs
+checks and tag/version validation but skips production publishing and its
+verification job. Later betas increment the beta number; production publication
+requires separate authorization. During beta testing, review release notes
+before upgrading because behavior may change in response to feedback.
 
 ## Draft beta release notes
+
+Beta 2 adds the aligned reference container, explicit publish attestations and
+verification for both distributions, strict Twine checks, and the prerelease
+production-publishing guard. Runtime support and application behavior are unchanged.
 
 - Django Admin queue inspection for native `huey.contrib.djhuey` and named
   `django-huey` queues, preserving queued tasks and application results.
@@ -73,20 +85,21 @@ GitHub plan. See
 
 `github-pages` and `testpypi` are configured with branch `main` as their sole
 deployment rule and no required reviewer. The TestPyPI Trusted Publisher was
-verified through the successful rehearsal below. Production `pypi` has not been created;
-its settings below are recommendations, and PyPI ownership/publishing remains
-unverified.
+verified through the successful rehearsal below. On 2026-12-13, production
+`pypi` was verified with a tag-only `v*` deployment rule and required reviewer
+`lanshark`, with self-review allowed. No environment approval or production upload
+is authorized for this beta.
 
 | Environment | Purpose | Allowed deployments | Approval |
 | --- | --- | --- | --- |
 | `github-pages` | Public documentation | Branch `main` only | Automatic after a strict build |
-| `pypi` | Real beta and final package publication | Tags matching `v*` only | Maintainer approval when the plan supports reviewers |
+| `pypi` | Authorized non-prerelease publication | Tags matching `v*` only | Required reviewer `lanshark`; self-review allowed |
 | `testpypi` | Publishing rehearsal | Branch `main` only | Manual rehearsal workflow |
 
 Use **Selected branches and tags** for these restrictions: a branch rule `main`
-for Pages/TestPyPI and a tag rule `v*` for production PyPI. Configure `pypi` with
-the maintainer as a required reviewer once supported; allow self-review while there is only one
-release maintainer. Additional independent reviewers can be added later.
+for Pages/TestPyPI and a tag rule `v*` for production PyPI. The required maintainer
+reviewer and self-review allowance are configured for `pypi`; additional
+independent reviewers can be added later.
 Environment and reviewer support varies by plan and repository visibility; see
 [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
@@ -96,10 +109,15 @@ owner `lanshark`, repository `dj-huey-panel`, workflow `python-publish.yml`, and
 environment `pypi`. A new PyPI project can use a
 [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
 
-The production package workflow publishes to real PyPI on every published GitHub
-release, including beta prereleases, after its checks pass. The separate TestPyPI
-workflow runs only by manual dispatch. Representative application testing is
-separate from package publication.
+The authenticated PyPI account's pending publisher was verified on 2026-12-13:
+project `dj-huey-panel`, repository `lanshark/dj-huey-panel`, workflow
+`python-publish.yml`, environment `pypi`. It remains pending and does not reserve
+the package name; production uploading has not been tested.
+
+The production package workflow publishes only non-prerelease GitHub releases
+after their checks pass and the `pypi` environment is approved. Published GitHub
+prereleases run checks but skip production publishing and verification. TestPyPI
+runs only by manual dispatch. See [ADR 0009](adr/0009-keep-prereleases-off-production-pypi.md).
 
 ## Publish attestations
 
@@ -135,6 +153,13 @@ SLSA build provenance is a separate enhancement. See
 [ADR 0008](adr/0008-verify-publish-attestations.md).
 
 ## TestPyPI rehearsal
+
+For beta 2, run this workflow from the intended `main` revision and require all
+checks, Twine validation, publication, both-distribution attestations, and clean
+native/named installation checks to pass. Tag that exact revision and attach its
+`release-dists` wheel/source archive to the GitHub prerelease. Do not rebuild
+files for the GitHub release. The production job must be skipped for that event.
+
 
 The first rehearsal completed successfully on **2026-12-02** for `0.1.0b1` at
 commit `850f40d`. [Run 47023832557](https://github.com/lanshark/dj-huey-panel/actions/runs/47023832557)
@@ -182,18 +207,18 @@ rehearsing changed package contents under a new version. See
 
 ## Beta publication checklist
 
-1. Confirm the PyPI name, Trusted Publisher, `pypi` environment, and tag restrictions.
-2. Complete the desired beta scope and representative Django application checks.
-   The example is useful for functional testing; deployment validation should use
-   the intended production configuration.
-3. Build and check `0.1.0b1` artifacts, then commit/push the intended release
-   revision when authorized. Require the full CI workflow to pass for that revision.
-4. Publish GitHub prerelease **0.1.0 beta 1** with tag **`v0.1.0b1`** pointing at
-   that revision. The release workflow rechecks it and publishes the tested files
-   to PyPI through `pypi`.
-5. Require the post-publication byte/attestation checks for both distributions to
-   pass, verify a clean PyPI installation for both integration paths, and confirm
-   the Pages workflow/site separately. Record beta feedback before the next release.
+1. Confirm version `0.1.0b2`, tag `v0.1.0b2`, prerelease-only scope, and the
+   verified GitHub/PyPI publisher configuration. Do not approve a production upload.
+2. Build both distributions and require `python -m twine check --strict dist/*`,
+   clean-wheel checks, strict docs, and full CI on the intended revision.
+3. Run the manual TestPyPI rehearsal from `main`; require publication, byte/hash,
+   attestation, and native/named installation checks to pass.
+4. Download that run's `release-dists` artifact. Create tag `v0.1.0b2` at its exact
+   commit and publish GitHub prerelease **0.1.0 beta 2** with those exact files.
+5. Verify the release flag, attached artifact hashes, release checks, skipped
+   production publishing/verification jobs, and the separate Pages deployment.
+   Record feedback and defer other recommendations until these steps pass.
 
-See the [contributor release procedure](development.md#release-setup-and-procedure)
-and [ADR 0006](adr/0006-publish-betas-and-deploy-pages-independently.md).
+See the [contributor release procedure](development.md#release-setup-and-procedure),
+[ADR 0006](adr/0006-publish-betas-and-deploy-pages-independently.md), and
+[ADR 0009](adr/0009-keep-prereleases-off-production-pypi.md).

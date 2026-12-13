@@ -204,3 +204,51 @@ Implementation and verification:
   0.1.0b1 files, and no replacement upload or version change was attempted.
 - Full pytest (136 passed, 23 skipped), lint/format, hooks in a disposable copy,
   actionlint, strict docs, and diff checks passed. No commit or push performed.
+
+### 2026-12-13 - Prepare beta 2 for TestPyPI and GitHub only
+
+Prompt:
+
+> verify that the github pypi environment is set up, and that the pypi pending publisher is correct. Then prepare 0.1.0b2 and update the release docs, run the testpypi rehearsal, and publish a github prerelease. We will NOT release this to the main pypi repository. add the twine check. We will address the rest after these pass
+
+Follow-up:
+
+> I have signed in to PyPI. Continue.
+
+Verified prerequisites:
+
+- GitHub pypi environment exists, permits only v* tags, requires reviewer
+  lanshark, and permits self-review. Existing settings were read, not changed.
+- Authenticated PyPI Publishing page shows pending project dj-huey-panel,
+  repository lanshark/dj-huey-panel, workflow python-publish.yml, environment pypi.
+  No publisher settings were changed and no production upload was authorized.
+
+Intent before implementation:
+
+- Advance current package/docs to 0.1.0b2; preserve historical b1 records/tests.
+- Add Twine as a development dependency and strict distribution validation to
+  shared CI and contributor commands.
+- Supersede the old prerelease-upload policy: published prereleases run checks
+  but must skip the production publishing/verification jobs. Add ADR 0009.
+- Commit/push via a preparation PR, merge after checks, manually rehearse the
+  exact main revision on TestPyPI, then publish v0.1.0b2 as a GitHub prerelease
+  with the exact checked artifacts. Verify the production job was skipped.
+- Defer other recommendations. No production PyPI publishing or environment
+  approval is part of this task.
+
+Local preparation verification:
+
+- Package/current release docs now use 0.1.0b2 and v0.1.0b2. Historical b1
+  attestations, rehearsal records, and fixed test fixtures are retained.
+- Added Twine to dev dependencies and shared distribution CI; both beta-2
+  distributions passed python -m twine check --strict.
+- Both production jobs have an explicit !github.event.release.prerelease guard.
+  ADR 0009 supersedes the previous beta-to-production behavior. No production
+  settings or credentials were changed, and the pending publisher stays unused.
+- Baseline suite: 136 passed, 23 skipped. Ruff lint/format, actionlint, strict
+  MkDocs, disposable-copy pre-commit, Hatch builds, and source-to-wheel rebuild
+  passed. Clean native/named wheel checks passed with Huey 2.6 / Django 5.2
+  and Huey 3 / Django 6.1, including v0.1.0b2 tag validation.
+- TestPyPI 0.1.0b2 and production PyPI project JSON both returned 404 before
+  rehearsal. Remote CI, TestPyPI publishing, and GitHub prerelease verification
+  follow after the preparation PR; no package has yet been uploaded in this task.
