@@ -200,6 +200,27 @@ Use `--huey 'huey~=2.6.0'` or `--huey 'huey>=3,<4'` to select a Huey series.
 CI runs both selections against the same built wheel, with normal pip dependency
 resolution in native and named integration environments.
 
+Every clean-wheel installation selects normal PyPI explicitly, disables pip
+configuration inherited from the host, and avoids the pip cache. Each environment
+must pass `pip check` before the application smoke script runs.
+
+After a future authorized production upload, the guarded production verification
+job downloads the exact wheel from PyPI and checks its SHA-256 before running the
+same native/named checks on both Huey majors. To reproduce that sequence once the
+version is on production PyPI:
+
+```sh
+python tools/check_testpypi.py dist/*.whl --index pypi --output-dir pypi-dist
+python tools/check_wheel.py pypi-dist/*.whl --django 'Django~=5.2.0' --huey 'huey~=2.6.0'
+python tools/check_wheel.py pypi-dist/*.whl --django 'Django~=6.1.0' --huey 'huey>=3,<4'
+```
+
+The downloader's historical filename is retained; its default index remains
+TestPyPI. It downloads this package without dependencies, so subsequent dependency
+resolution uses normal PyPI. A missing version or hash mismatch fails the job.
+Production verification, including these installs, remains skipped for GitHub
+prereleases. No production publication is needed to prepare or unit-test it.
+
 The reusable checks workflow is shared by pushes, pull requests, and releases.
 Release jobs check out the exact release commit; publishing downloads the same
 distributions that passed all checks, rather than rebuilding them. Distribution

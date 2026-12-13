@@ -29,6 +29,9 @@ For TestPyPI, also read `docs/adr/0007-rehearse-main-commits-on-testpypi.md`.
   the TestPyPI publishing job outside reusable workflows, with its own environment.
 - Download the TestPyPI wheel without dependencies and verify its hash against
   the checked artifact before smoke installation with normal PyPI dependencies.
+- Use the same verified-download path with explicit `--index pypi` after future
+  production uploads. Exercise native/named integrations on both Huey majors,
+  require pip check, and retain the prerelease skip guard and read-only permissions.
 - Explicitly enable publish attestations and verify both distributions after
   publication using the public pypi-attestations API. Check the expected publisher,
   actual file hash, signature/transparency proofs, and PyPI publish predicate.

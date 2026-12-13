@@ -252,3 +252,54 @@ Local preparation verification:
 - TestPyPI 0.1.0b2 and production PyPI project JSON both returned 404 before
   rehearsal. Remote CI, TestPyPI publishing, and GitHub prerelease verification
   follow after the preparation PR; no package has yet been uploaded in this task.
+
+### 2026-12-13 - Automate production installation smoke tests
+
+Prompt:
+
+> set up the installation-test automation
+
+Intent before implementation:
+
+- Extend the existing published-wheel downloader with an explicit production
+  index option, retaining TestPyPI as the default for existing callers.
+- After production byte/attestation verification, download the exact production
+  wheel without dependencies/cache, enforce its checked SHA-256, then reuse
+  check_wheel.py for native/named installs with both supported Huey majors.
+- Keep each install in a fresh virtualenv outside the checkout, use normal PyPI
+  dependencies with inherited pip settings disabled, and run pip check before
+  application smoke checks. All failures must fail the workflow.
+- Preserve prerelease guards and publication permissions. No production upload,
+  workflow dispatch, tag/version change, commit, or push is authorized here.
+- Add focused tests and docs. Validate with the existing TestPyPI beta and mock
+  production-index responses; production live validation awaits a future release.
+
+Implementation and verification:
+
+- Added explicit --index pypi to the existing verified-wheel downloader, retaining
+  its historical filename, default TestPyPI behavior, no-dependencies download,
+  exact version, bounded visibility retries, and SHA-256 failure handling.
+- Production verification now downloads the wheel after attestation checks and
+  runs the existing native/named smoke checks on Huey 2.6 / Django 5.2 and Huey 3 /
+  Django 6.1, passing the release tag through a quoted environment variable.
+- Clean-wheel installs disable inherited pip configuration/environment settings,
+  explicitly select normal PyPI without cache, and run pip check before app checks.
+  Existing prerelease guards, OIDC permissions, package version, and app behavior
+  are unchanged.
+- Focused release-tool tests: 12 passed, covering both index selections, altered
+  downloads, retry exhaustion, CLI index forwarding, isolated installs, and
+  propagation of installation/dependency/smoke failures. Full baseline suite:
+  145 passed, 23 skipped (Huey 3-only and opt-in service cases).
+- Downloaded the existing original TestPyPI beta-2 wheel and matched its checked
+  SHA-256. All four real native/named clean installs, pip consistency checks, and
+  app smoke checks passed with both Huey majors. The production-index download
+  path is covered by mocked responses; live production verification awaits an
+  authorized future production release.
+- Ruff lint/format including .github/scripts, actionlint, strict MkDocs,
+  disposable-copy pre-commit, Hatch, Twine strict checks, and diff checks passed.
+- Updated source archive includes the helpers, workflow, and tests; an extracted
+  archive rebuilt an identical wheel. The application wheel is byte-identical
+  to published beta 2; runtime dependencies and licenses are unchanged.
+- No package publication, workflow dispatch, remote modification, version/tag
+  change, staging, commit, or push occurred. Changes remain on the uncommitted
+  codex/production-installation-tests branch.
