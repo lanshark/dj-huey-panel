@@ -297,6 +297,25 @@ revision, validates the tag against the wheel version, uploads checked files as
 `published` release event follows this flow, including beta prereleases. Use the
 separate manual TestPyPI workflow for a rehearsal.
 
+Both publishing workflows explicitly enable PyPI publish attestations. Separate
+read-only jobs verify the published wheel and source archive against the checked
+artifacts, including their signatures, hashes, and expected publisher. Install
+the development extra for the verifier, then check a release locally:
+
+```sh
+python tools/check_attestations.py dist/* --index testpypi \
+  --repository lanshark/dj-huey-panel --workflow testpypi.yml --environment testpypi
+```
+
+For production PyPI, use `--index pypi --workflow python-publish.yml --environment pypi`.
+Supply the exact files that were published; a newly built archive with changed
+contents must fail verification against an older upload. Network access is
+required for the index and Sigstore trust data. The script accepts both the wheel
+and source archive for one project/version. It retries transient index visibility
+errors but fails invalid attestations or files. See
+[publish attestations](releases.md#publish-attestations) for the expected identities
+and the distinction from SLSA build provenance.
+
 Documentation is deployed separately by `.github/workflows/docs.yml` from `main`
 through Pages artifacts and the `github-pages` environment. The Pages source is
 configured as **GitHub Actions**, and the environment allows only `main`; its

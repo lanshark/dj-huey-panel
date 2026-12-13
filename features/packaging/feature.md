@@ -20,6 +20,8 @@ Accepted
   archives include the example, tests, tools, documentation, and workflow assets.
 - Include the example's root `.dockerignore` in source archives so container
   builds use the same context exclusions outside a Git checkout.
+- Keep attestation verification tooling in the development extra and source
+  archive; it must not become an application runtime dependency.
 - Encode the first beta as `0.1.0b1`, with a Beta development-status classifier
   and project URLs; follow the release policy in `features/releases/feature.md`.
 

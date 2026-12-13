@@ -161,3 +161,46 @@ Container follow-up:
   use recursive **/ patterns. A rebuilt image passed the clean-context probe.
 - Rebuilt distributions after this fix and confirmed the source archive contains
   the exact current .dockerignore. Wheel SHA-256 remains identical to TestPyPI.
+
+### 2026-12-13 - Verify publish attestations for issue 5
+
+Prompts:
+
+> examine issue #5, and suggest a resolution
+
+> approved
+
+Approved resolution:
+
+- Explicitly enable PyPA publish attestations for TestPyPI and production PyPI.
+- Cryptographically verify both checked distributions after publication, including
+  their uploaded hashes and expected GitHub repository/workflow/environment.
+- Document the existing TestPyPI evidence and distinguish publish attestations
+  from SLSA build provenance. Close issue 5 with verification evidence.
+- Keep publication, version changes, commits, and pushes outside this approval.
+
+Intent before implementation:
+
+- Use the public pypi-attestations API as a development-only dependency; keep
+  OIDC limited to publishing jobs and verification read-only in separate jobs.
+- Require matching checked artifact bytes, valid signatures/transparency proofs,
+  the PyPI publish predicate, and the configured publisher; retry index lag only
+  for transient HTTP/network errors. Fail invalid provenance without retrying it.
+- Preserve the existing native/named installed-wheel smoke checks. Record policy
+  in ADR 0008 and add focused failure-path regression tests plus live verification
+  of the existing beta, without uploading another artifact.
+
+Implementation and verification:
+
+- Added pypi-attestations>=0.0.32,<0.1 only to the dev extra; wheel metadata
+  inspection confirms ordinary application installs do not require it.
+- The source archive includes the verifier, regression tests, and ADR. Wheels
+  remain limited to dj_huey_panel and distribution metadata, with license notices.
+- Hatch builds and an isolated source-to-wheel rebuild passed; the rebuilt wheel
+  is byte-identical to this change's original wheel. Clean native/named installed
+  wheel checks passed on Django 5.2 / Huey 2.6.
+- Development metadata changes mean these new distributions differ from the old
+  TestPyPI beta. Live attestation validation deliberately used downloaded original
+  0.1.0b1 files, and no replacement upload or version change was attempted.
+- Full pytest (136 passed, 23 skipped), lint/format, hooks in a disposable copy,
+  actionlint, strict docs, and diff checks passed. No commit or push performed.

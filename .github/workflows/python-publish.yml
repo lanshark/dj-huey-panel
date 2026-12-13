@@ -27,3 +27,25 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
+          attestations: true
+
+  verify:
+    needs: pypi-publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: release-dists
+          path: dist/
+      - run: pip install 'pypi-attestations>=0.0.32,<0.1'
+      - name: Verify both PyPI distributions and publish attestations
+        run: >-
+          python tools/check_attestations.py dist/* --index pypi
+          --repository lanshark/dj-huey-panel --workflow python-publish.yml --environment pypi
