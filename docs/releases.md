@@ -101,6 +101,39 @@ release, including beta prereleases, after its checks pass. The separate TestPyP
 workflow runs only by manual dispatch. Representative application testing is
 separate from package publication.
 
+## Publish attestations
+
+Both publishing workflows explicitly enable `attestations: true` in the PyPA
+publishing action. This is already the action's default under Trusted Publishing;
+it uses GitHub's OIDC identity and Sigstore, without a signing key maintained by
+this project. See [PyPI's attestation guide](https://docs.pypi.org/attestations/producing-attestations/).
+
+After publication, a separate read-only job checks the wheel and source archive
+with `tools/check_attestations.py`. It compares the downloaded bytes and index
+SHA-256 with the exact checked files, verifies signatures and transparency proofs
+using `pypi-attestations`, and requires a PyPI publish attestation from the expected
+GitHub repository and workflow. The index's publisher environment must also match;
+this environment field is metadata from PyPI, not a separate signed certificate claim.
+Transient index/network errors are retried for a bounded period; invalid files,
+signatures, or publisher identities fail verification. A failure occurs after
+publication and cannot undo an upload.
+
+| Index | Expected repository | Workflow | Environment |
+| --- | --- | --- | --- |
+| TestPyPI | `lanshark/dj-huey-panel` | `testpypi.yml` | `testpypi` |
+| PyPI | `lanshark/dj-huey-panel` | `python-publish.yml` | `pypi` |
+
+The existing TestPyPI `0.1.0b1` files already expose publish attestations for the
+[wheel](https://test.pypi.org/integrity/dj-huey-panel/0.1.0b1/dj_huey_panel-0.1.0b1-py3-none-any.whl/provenance)
+and [source archive](https://test.pypi.org/integrity/dj-huey-panel/0.1.0b1/dj_huey_panel-0.1.0b1.tar.gz/provenance).
+Both files passed downloaded-byte and cryptographic attestation verification on
+2026-12-13; changed signatures/digests and forged repository/workflow metadata
+were rejected.
+Production verification will first run when a production package is published.
+These attestations establish publishing identity and artifact integrity;
+SLSA build provenance is a separate enhancement. See
+[ADR 0008](adr/0008-verify-publish-attestations.md).
+
 ## TestPyPI rehearsal
 
 The first rehearsal completed successfully on **2026-12-02** for `0.1.0b1` at
@@ -139,6 +172,8 @@ TestPyPI, and downloads the same wheel version without dependencies. A SHA-256
 comparison must match the checked artifact before clean native/named smoke
 installations run on both Huey majors, resolving dependencies from normal PyPI.
 Index visibility lag is retried for a bounded period.
+The verification job also checks both distributions and their publish attestations
+as described above.
 
 Rehearsals create no GitHub release or production PyPI upload. TestPyPI versions
 cannot be replaced with different files: increment the beta number before
@@ -156,8 +191,9 @@ rehearsing changed package contents under a new version. See
 4. Publish GitHub prerelease **0.1.0 beta 1** with tag **`v0.1.0b1`** pointing at
    that revision. The release workflow rechecks it and publishes the tested files
    to PyPI through `pypi`.
-5. Verify a clean PyPI installation for both integration paths and confirm the
-   Pages workflow/site separately. Record beta feedback before the next release.
+5. Require the post-publication byte/attestation checks for both distributions to
+   pass, verify a clean PyPI installation for both integration paths, and confirm
+   the Pages workflow/site separately. Record beta feedback before the next release.
 
 See the [contributor release procedure](development.md#release-setup-and-procedure)
 and [ADR 0006](adr/0006-publish-betas-and-deploy-pages-independently.md).

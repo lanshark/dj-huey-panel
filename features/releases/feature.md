@@ -23,6 +23,13 @@ Accepted
 - Keep Pages configured for the public repository and verify live settings
   separately from local workflow/documentation changes.
 - Keep PyPI releases using the exact distributions produced by release checks.
+- Explicitly enable PyPI publish attestations in both publishing workflows.
+  After publication, verify the wheel and source archive against the checked
+  files, including uploaded SHA-256, signatures/transparency proofs, the publish
+  predicate, and the expected GitHub repository/workflow/environment.
+- Run verification in separate read-only jobs, with bounded index-lag retries.
+  Invalid signatures, artifacts, or publisher identities must fail verification.
+  These publish attestations do not establish SLSA build provenance.
 - Separate environments: automatic `github-pages` for `main`, reviewed `pypi`
   for release tags, and `testpypi` for manually dispatched rehearsals from `main`.
   Production PyPI publisher configuration needs separate setup.
@@ -46,6 +53,9 @@ Accepted
   commit SHA throughout. Only the publishing job receives OIDC permission.
 - The TestPyPI wheel download matches the checked artifact's SHA-256 before any
   installation; normal PyPI supplies dependencies in clean smoke environments.
+- Both indexes have post-publication attestation checks for every checked wheel
+  and source archive. Focused tests reject missing/invalid attestations, changed
+  bytes, unexpected publishers, and non-publish predicates.
 
 ## Constraints
 

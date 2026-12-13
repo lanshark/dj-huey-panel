@@ -59,6 +59,7 @@ nav:
           - Hatch packaging: adr/0005-use-hatch-for-packaging.md
           - Beta releases and Pages: adr/0006-publish-betas-and-deploy-pages-independently.md
           - TestPyPI rehearsals: adr/0007-rehearse-main-commits-on-testpypi.md
+          - Publish attestation verification: adr/0008-verify-publish-attestations.md
           - ADR template: adr/template.md
 
 markdown_extensions:

@@ -49,6 +49,7 @@ dev = [
   "hatch>=1.14",
   "mkdocs-material>=9",
   "ruff>=0.9",
+  "pypi-attestations>=0.0.32,<0.1",
 ]
 
 [tool.hatch.build.targets.wheel]

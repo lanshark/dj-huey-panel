@@ -223,3 +223,78 @@ Authorized scope:
   leaving an immediately stale statement that these changes are uncommitted.
 - Local validation from the preceding record remains applicable: 119 tests,
   isolated example consumers, Podman checks, hooks, docs, and packaging passed.
+
+### 2026-12-13 - Verify publish attestations for issue 5
+
+Prompts:
+
+> examine issue #5, and suggest a resolution
+
+> approved
+
+Approved resolution:
+
+- Explicitly enable PyPA publish attestations for TestPyPI and production PyPI.
+- Cryptographically verify both checked distributions after publication, including
+  their uploaded hashes and expected GitHub repository/workflow/environment.
+- Document the existing TestPyPI evidence and distinguish publish attestations
+  from SLSA build provenance. Close issue 5 with verification evidence.
+- Keep publication, version changes, commits, and pushes outside this approval.
+
+Intent before implementation:
+
+- Use the public pypi-attestations API as a development-only dependency; keep
+  OIDC limited to publishing jobs and verification read-only in separate jobs.
+- Require matching checked artifact bytes, valid signatures/transparency proofs,
+  the PyPI publish predicate, and the configured publisher; retry index lag only
+  for transient HTTP/network errors. Fail invalid provenance without retrying it.
+- Preserve the existing native/named installed-wheel smoke checks. Record policy
+  in ADR 0008 and add focused failure-path regression tests plus live verification
+  of the existing beta, without uploading another artifact.
+
+Implementation and verification:
+
+- Explicitly enabled attestations in both PyPA publishing steps and added
+  tools/check_attestations.py. A separate production verification job and the
+  existing TestPyPI verification job now check every checked distribution.
+- Verification compares downloaded bytes and index hashes with checked artifacts,
+  validates signatures/transparency proofs and the publish predicate with the
+  public pypi-attestations API, and requires expected publisher metadata.
+  The library checks signed repository/workflow claims; environment matching is
+  an additional check against index-provided metadata.
+- Added the verifier as a dev-only dependency, ADR 0008, MkDocs navigation,
+  release/development guidance, and 17 focused failure-path tests.
+- Full baseline suite: 136 passed, 23 skipped (Huey 3-only and opt-in service
+  cases). Ruff lint/format including .github/scripts, actionlint, strict MkDocs,
+  disposable-copy pre-commit, and diff checks passed.
+- Live verification downloaded the existing TestPyPI 0.1.0b1 wheel/source and
+  verified their bytes, publish signatures, and transparency proofs against
+  lanshark/dj-huey-panel / testpypi.yml / testpypi. Real changed signatures,
+  changed digests, and forged repository/workflow metadata were rejected.
+- Hatch built both distributions; an extracted source archive rebuilt an identical
+  wheel outside the checkout. Native/named clean-wheel checks passed on Django
+  5.2 / Huey 2.6. The new verifier stays outside the application wheel.
+- Posted the evidence and closed issue 5 as completed for the already existing
+  publish attestations: https://github.com/lanshark/dj-huey-panel/issues/5#issuecomment-7667703466.
+  The GitHub connector lacked write permission, so the authenticated CLI performed
+  the authorized comment and closure. API confirms state=closed/reason=completed.
+- Changes remain uncommitted on codex/verify-publish-attestations. No package was
+  uploaded, version changed, or workflow dispatched; production verification has
+  not run. Before another TestPyPI upload of changed artifacts, advance the beta
+  version because the existing files cannot be replaced.
+
+### 2026-12-13 - Commit and open the attestation verification PR
+
+Prompt:
+
+> commit the changes and open a PR.
+
+Authorized scope:
+
+- Commit the reviewed attestation workflows, verifier/tests, development extra,
+  documentation, feature records, and ADR on codex/verify-publish-attestations.
+- Push that feature branch to origin and open a PR targeting main. Merging and
+  package publication are outside this request.
+- The preceding validation remains applicable: 136 tests passed, live original
+  TestPyPI files and tampering checks were verified, and lint/hooks/docs/builds
+  and native/named wheel checks passed.
